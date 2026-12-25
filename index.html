@@ -30,26 +30,26 @@
   .print-title { display: block !important; margin-bottom: 12px; }
 }
   /* บังคับเลย์เอาต์หน้าสรุปยอดรายวันให้เป็นระเบียบเสมอ */
-#view-history .max-w-5xl {
-  max-width: 1024px;
-  margin: 0 auto;
-  width: 100%;
+#view-history {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+#view-history > div {
+  width: 100% !important;
+  max-width: 1024px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 #view-history .grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-#view-history .bg-white.p-4.rounded-2xl {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  width: 100% !important;
 }
 @media (max-width: 640px) {
   #view-history .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr !important;
   }
 }
   </style>
