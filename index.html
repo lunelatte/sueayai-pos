@@ -20,7 +20,8 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .menu-card:active { transform: scale(0.96); }
-    @media print {
+    .print-title { display: none; }
+@media print {
   body { background: #fff !important; overflow: visible !important; height: auto !important; }
   header, #view-pos, #view-manage, #option-modal, #checkout-modal, #edit-modal, .no-print {
     display: none !important;
@@ -28,7 +29,6 @@
   #view-history { padding: 0 !important; background: #fff !important; }
   .print-title { display: block !important; margin-bottom: 12px; }
 }
-.print-title { display: none; }
   </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden text-slate-800">
@@ -120,7 +120,7 @@
   </main>
 
   <!-- ================= หน้า 2: สรุปยอดรายวัน ================= -->
-  <main id="view-history" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-slate-100">
+  <main id="view-history" class="hidden flex-1 overflow-y-auto p-4 lg:p-6 bg-slate-50">
     <div class="max-w-5xl mx-auto space-y-4">
         <div class="print-title">
   <h2 class="text-xl font-bold">เสือใหญ่คาเฟ่ — สรุปยอดขายรายวัน</h2>
@@ -131,12 +131,12 @@
           <label class="font-semibold text-slate-700">เลือกดูวันที่:</label>
           <input type="date" id="history-date-picker" onchange="renderHistory()" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
         <div class="flex gap-2">
-  <button onclick="exportDayPDF()" class="text-xs text-amber-700 border border-amber-300 bg-amber-50 px-3 py-1.5 rounded-lg hover:bg-amber-100">
-    บันทึกเป็น PDF
-  </button>
-  <button onclick="clearDayHistory()" class="text-xs text-rose-600 border border-rose-200 px-3 py-1.5 rounded-lg hover:bg-rose-50">
-    ลบประวัติเฉพาะวันนี้
-  </button>
+  <button onclick="exportDayPDF()" class="whitespace-nowrap shrink-0 text-xs text-amber-700 border border-amber-300 bg-amber-50 px-3 py-1.5 rounded-lg hover:bg-amber-100">
+  บันทึกเป็น PDF
+</button>
+<button onclick="clearDayHistory()" class="whitespace-nowrap shrink-0 text-xs text-rose-600 border border-rose-200 px-3 py-1.5 rounded-lg hover:bg-rose-50">
+  ลบประวัติเฉพาะวันนี้
+</button>
 </div>
 
       <!-- การ์ดสรุป -->
