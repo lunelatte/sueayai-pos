@@ -3,617 +3,1621 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>เสือใหญ่คาเฟ่ - POS</title>
+  <!-- ไอคอนสำหรับ Add to Home Screen บน iPad -->
+  <link rel="apple-touch-icon" href="icon.jpeg" />
+  <link rel="icon" type="image/jpeg" href="icon.jpeg" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="เสือใหญ่คาเฟ่ POS" />
-  <link rel="apple-touch-icon" href="./icon.jpeg" />
-  <link rel="icon" type="image/jpeg" href="./icon.jpeg" />
-  <title>เสือใหญ่คาเฟ่ POS</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="เสือใหญ่คาเฟ่" />
+
+  <!-- ฟอนต์ภาษาไทยอ่านง่าย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- ไลบรารีสำหรับ Export PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <style>
     :root {
-      --font-scale: 1;
-      --bg: #f6f2eb;
+      --base-font: 16px;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --bg: #f8f5f0;
       --card: #ffffff;
-      --ink: #221c18;
-      --muted: #6c6158;
-      --accent: #8b3a1e;
-      --accent-soft: #f9ebe4;
-      --ok: #1f7a4c;
-      --line: #e5ddd2;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --info: #2563eb;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif;
-      font-size: calc(16px * var(--font-scale));
+      padding: 0;
       background: var(--bg);
-      color: var(--ink);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
+
+    /* Header */
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: var(--card); border-bottom: 1px solid var(--line);
-      padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 8px;
-      align-items: center; justify-content: space-between;
+      background: #292524;
+      color: #fff;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
-    .brand img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    button, input, select {
-      font-family: inherit; font-size: inherit;
-      border-radius: 10px; border: 1px solid var(--line);
-      padding: 8px 12px; background: var(--card); color: var(--ink);
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.2rem;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.soft { background: var(--accent-soft); color: var(--accent); border-color: #e6c6b8; }
-    button.active { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .layout {
-      display: grid; grid-template-columns: 1.65fr 1fr; gap: 12px;
-      padding: 12px; max-width: 1400px; margin: 0 auto;
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #f59e0b;
     }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-    .panel {
-      background: var(--card); border: 1px solid var(--line);
-      border-radius: 14px; padding: 12px;
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
     }
-    .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-info { background: var(--info); color: #fff; }
+    .btn-dark { background: #44403c; color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .font-control {
+      display: flex;
+      align-items: center;
+      background: #44403c;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .font-control button {
+      background: transparent;
+      color: #fff;
+      border: none;
+      padding: 0.4rem 0.65rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .font-control span {
+      font-size: 0.8rem;
+      padding: 0 0.25rem;
+      color: #fde68a;
+    }
+
+    /* Main Layout */
+    .main-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      .main-layout {
+        grid-template-columns: 1fr 310px;
+      }
+    }
+
+    /* Left Panel: Categories & Menu Grid */
+    .menu-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0.75rem;
+      gap: 0.65rem;
+    }
+
+    .category-bar {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      flex-shrink: 0;
+    }
+    .category-bar::-webkit-scrollbar { height: 4px; }
+    .cat-btn {
+      white-space: nowrap;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .pizza-special-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      padding: 0.5rem 0.75rem;
+      border-radius: 12px;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
     .menu-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 0.65rem;
+      align-content: start;
+      padding-bottom: 1rem;
     }
-    .menu-item {
-      text-align: left; display: flex; flex-direction: column; justify-content: space-between;
-      min-height: 82px; padding: 10px; border-radius: 12px;
-      background: #fcfaf7; border: 1px solid var(--line);
+
+    .menu-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      position: relative;
+      transition: border-color 0.15s, transform 0.08s;
+      min-height: 92px;
     }
-    .menu-item .price { color: var(--accent); font-weight: 700; margin-top: 6px; }
-    .cart-row, .bill-card {
-      border: 1px solid var(--line); border-radius: 12px;
-      padding: 10px; margin-bottom: 8px; background: #fcfaf7;
+    .menu-card:active {
+      transform: scale(0.97);
+      border-color: var(--primary);
     }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .muted { color: var(--muted); font-size: 0.9em; }
-    .total-box { font-size: 1.25em; font-weight: 800; color: var(--accent); }
+    .menu-name {
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+    .menu-price {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 1.05rem;
+    }
+    .menu-badge {
+      font-size: 0.72rem;
+      background: #f3f4f6;
+      color: #4b5563;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    /* Right Panel: Cart */
+    .cart-panel {
+      background: #fff;
+      border-left: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cart-header {
+      padding: 0.75rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .cart-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .editing-bill-banner {
+      display: none;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 0.4rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dine-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+    .dine-btn {
+      padding: 0.45rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f9fafb;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .dine-btn.active {
+      background: #292524;
+      color: #fff;
+      border-color: #292524;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.6rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 2.5rem;
+      font-size: 0.95rem;
+    }
+
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      background: #fafaf9;
+    }
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.4rem;
+    }
+    .cart-item-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+    .cart-item-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .cart-item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .cart-item-price {
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .cart-footer {
+      border-top: 1.5px solid var(--border);
+      padding: 0.75rem 0.9rem;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+    .summary-row.total {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #111827;
+      border-top: 1px dashed var(--border);
+      padding-top: 0.4rem;
+    }
+
+    .discount-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .discount-input-wrap input {
+      width: 90px;
+      padding: 0.3rem 0.5rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      text-align: right;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,.45);
-      display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+    }
     .modal {
-      background: var(--card); border-radius: 16px; padding: 16px;
-      width: min(560px, 100%); max-height: 90vh; overflow: auto;
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
     }
-    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; }
-    .view-section { display: none; }
-    .view-section.active { display: block; }
-    @media print {
-      header, .no-print { display: none !important; }
-      body { background: #fff; font-size: 12pt; }
-      .panel { border: none; padding: 0; }
+    .modal.wide {
+      max-width: 900px;
+    }
+    .modal-header {
+      padding: 0.9rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: #fafaf9;
+    }
+    .modal-body {
+      padding: 1rem 1.1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .modal-footer {
+      padding: 0.8rem 1.1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      background: #fafaf9;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+    .option-grid.four {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .opt-btn {
+      padding: 0.65rem 0.4rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .opt-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cash-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.45rem;
+    }
+    .big-input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-align: right;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+    }
+    .change-box {
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #166534;
+    }
+    .change-box.negative {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    /* Tables & Summary Cards */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+    }
+    .stat-card {
+      background: #fafaf9;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.7rem 0.85rem;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-val { font-size: 1.3rem; font-weight: 700; color: #111827; margin-top: 0.15rem; }
+
+    .bill-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .bill-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 0.4rem;
+    }
+    .bill-items-list {
+      font-size: 0.9rem;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+    td.num, th.num { text-align: right; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .form-group input, .form-group select {
+      padding: 0.45rem 0.6rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Hidden container for clean PDF rendering */
+    #pdfPrintArea {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 794px;
+      background: #fff;
+      color: #000;
+      padding: 28px;
+      font-family: 'Prompt', sans-serif;
     }
   </style>
 </head>
 <body>
+
+  <!-- Header -->
   <header>
     <div class="brand">
-      <img src="./icon.jpeg" alt="เสือใหญ่คาเฟ่" />
-      <div>
-        <div>เสือใหญ่คาเฟ่ POS</div>
-        <div class="muted" id="currentDateLabel"></div>
-      </div>
+      <img src="icon.jpeg" alt="logo" onerror="this.style.display='none'" />
+      <span>เสือใหญ่คาเฟ่</span>
     </div>
-    <div class="toolbar">
-      <input type="date" id="datePicker" />
-      <button onclick="changeFont(-0.12)">A-</button>
-      <button onclick="changeFont(0.12)">A+</button>
-      <button class="active" id="tabPos" onclick="switchTab('pos')">หน้าร้าน</button>
-      <button id="tabBills" onclick="switchTab('bills')">บิล/แก้ไข</button>
-      <button id="tabReport" onclick="switchTab('report')">รายรับรายวัน</button>
-      <button id="tabMenu" onclick="switchTab('menu')">จัดการเมนู</button>
+    <div class="header-actions">
+      <div class="font-control" title="ปรับขนาดตัวอักษร">
+        <button onclick="changeFontSize(-1)">A-</button>
+        <span id="fontSizeLabel">16px</span>
+        <button onclick="changeFontSize(1)">A+</button>
+      </div>
+      <button class="btn btn-dark" onclick="openDailyReportModal()">📊 รายรับวันนี้ / ประวัติบิล</button>
+      <button class="btn btn-dark" onclick="openMenuManagerModal()">⚙️ จัดการเมนู/ราคา</button>
     </div>
   </header>
 
-  <section id="view-pos" class="view-section active">
-    <div class="layout">
-      <div class="panel">
-        <div class="cats" id="categoryBar"></div>
-        <div class="toolbar" style="margin-bottom:10px;">
-          <button class="soft" onclick="openHalfPizzaModal()">🍕 สั่งพิซซ่าครึ่งหน้า</button>
-        </div>
-        <div class="menu-grid" id="menuGrid"></div>
+  <!-- Main Workspace -->
+  <div class="main-layout">
+    <!-- Left: Menu -->
+    <div class="menu-panel">
+      <div class="category-bar" id="categoryBar"></div>
+
+      <!-- ปุ่มพิเศษสำหรับหมวดพิซซ่า -->
+      <div class="pizza-special-bar" id="pizzaSpecialBar">
+        <span style="font-weight:600; font-size:0.95rem;">🍕 สั่งพิซซ่าแบบครึ่งหน้า (คิดตามหน้าแพงสุด)</span>
+        <button class="btn btn-primary" onclick="openHalfPizzaModal()">+ เลือกพิซซ่าครึ่งหน้า</button>
       </div>
 
-      <div class="panel">
-        <div class="row-between" style="margin-bottom:8px;">
-          <strong>รายการที่เลือก</strong>
-          <div class="pill-group" style="margin:0;">
-            <button id="modeDine" class="active" onclick="setOrderMode('ทานที่ร้าน')">ทานที่ร้าน</button>
-            <button id="modeTake" onclick="setOrderMode('กลับบ้าน')">กลับบ้าน</button>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- Right: Cart -->
+    <div class="cart-panel">
+      <div class="cart-header">
+        <div class="cart-title-row">
+          <span>รายการที่เลือก</span>
+          <button class="btn btn-outline" style="padding:0.25rem 0.55rem; font-size:0.8rem;" onclick="clearCart()">ล้างตะกร้า</button>
+        </div>
+
+        <div class="editing-bill-banner" id="editingBillBanner">
+          <span id="editingBillText">กำลังแก้ไขบิล #1</span>
+          <button class="btn btn-danger" style="padding:0.15rem 0.45rem; font-size:0.75rem;" onclick="cancelEditBill()">ยกเลิก</button>
+        </div>
+
+        <div class="dine-toggle">
+          <button class="dine-btn active" id="btnDineIn" onclick="setOrderType('ทานที่ร้าน')">ทานที่ร้าน</button>
+          <button class="dine-btn" id="btnTakeAway" onclick="setOrderType('กลับบ้าน')">กลับบ้าน</button>
+        </div>
+      </div>
+
+      <div class="cart-items" id="cartItems">
+        <div class="cart-empty">ยังไม่มีรายการสินค้า<br />แตะเมนูทางซ้ายเพื่อเลือก</div>
+      </div>
+
+      <div class="cart-footer">
+        <div class="summary-row">
+          <span>รวมค่าสินค้า</span>
+          <strong id="subTotalText">0 ฿</strong>
+        </div>
+        <div class="summary-row">
+          <span>ส่วนลด (บาท)</span>
+          <div class="discount-input-wrap">
+            <input type="number" id="discountInput" min="0" value="0" oninput="renderCart()" />
+            <span>฿</span>
           </div>
         </div>
-        <div id="cartList"></div>
-        <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
-        <div class="row-between">
-          <span>ราคารวมสินค้า</span>
-          <span class="total-box" id="cartTotal">0 บาท</span>
+        <div class="summary-row total">
+          <span>ยอดสุทธิ</span>
+          <span id="netTotalText" style="color:var(--primary-dark);">0 ฿</span>
         </div>
-        <div class="toolbar" style="margin-top:10px;">
-          <button onclick="clearCart()" style="flex:1;">ล้างรายการ</button>
-          <button class="primary" onclick="openCheckoutModal()" style="flex:2;">สั่งรายการ / ชำระเงิน</button>
-        </div>
+        <button class="btn btn-success" style="width:100%; padding:0.75rem; font-size:1.05rem;" onclick="openPaymentModal()">
+          <span id="checkoutBtnText">คิดเงิน / สั่งรายการ</span>
+        </button>
       </div>
     </div>
-  </section>
+  </div>
 
-  <section id="view-bills" class="view-section">
-    <div class="layout" style="grid-template-columns:1fr;">
-      <div class="panel">
-        <h3>ประวัติการสั่งซื้อ (แยกบิล / เพิ่ม-ลดเมนูในบิลได้)</h3>
-        <div id="billsList"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-report" class="view-section">
-    <div class="layout" style="grid-template-columns:1fr;">
-      <div class="panel" id="reportArea">
-        <div class="row-between">
-          <h3>สรุปรายรับรายวัน — เสือใหญ่คาเฟ่</h3>
-          <div class="toolbar no-print">
-            <button class="soft" onclick="openItemSummaryModal()">📊 ดูสรุปสินค้าที่ขายได้ / กำไร</button>
-            <button class="primary" onclick="window.print()">📄 เซฟเป็น PDF</button>
-          </div>
-        </div>
-        <div id="reportSummary" style="margin:10px 0;"></div>
-        <table>
-          <thead>
-            <tr><th>เวลา</th><th>บิล</th><th>ประเภท</th><th>ส่วนลด</th><th>ยอดสุทธิ</th></tr>
-          </thead>
-          <tbody id="reportTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="view-menu" class="view-section">
-    <div class="layout" style="grid-template-columns:1fr;">
-      <div class="panel">
-        <h3>เพิ่ม / แก้ไขเมนูและราคา</h3>
-        <div class="toolbar" style="margin-bottom:12px;">
-          <select id="newMenuCat"></select>
-          <input id="newMenuName" placeholder="ชื่อเมนู" />
-          <input id="newMenuPrice" type="number" placeholder="ราคา (บาท)" style="width:120px;" />
-          <button class="primary" onclick="addMenuItem()">+ เพิ่มเมนู</button>
-        </div>
-        <div id="menuManagerList"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Modal: ตัวเลือกความหวาน -->
+  <!-- Modal: เลือกความหวาน (เครื่องดื่ม) -->
   <div class="modal-backdrop" id="sweetModal">
     <div class="modal">
-      <h3 id="sweetTitle">เลือกความหวาน</h3>
-      <div class="pill-group">
-        <button class="soft" onclick="confirmAddWithSweet('0%')">หวาน 0%</button>
-        <button class="soft" onclick="confirmAddWithSweet('25%')">หวาน 25%</button>
-        <button class="soft" onclick="confirmAddWithSweet('50%')">หวาน 50%</button>
-        <button class="soft" onclick="confirmAddWithSweet('100%')">หวาน 100%</button>
+      <div class="modal-header">
+        <span id="sweetModalTitle">เลือกระดับความหวาน</span>
+        <button class="btn btn-outline" onclick="closeModal('sweetModal')">✕</button>
       </div>
-      <button onclick="closeModal('sweetModal')">ยกเลิก</button>
+      <div class="modal-body">
+        <div class="option-grid four">
+          <button class="opt-btn" onclick="selectSweet('หวาน 0%')">0%</button>
+          <button class="opt-btn" onclick="selectSweet('หวาน 25%')">25%</button>
+          <button class="opt-btn" onclick="selectSweet('หวาน 50%')">50%</button>
+          <button class="opt-btn active" onclick="selectSweet('หวาน 100%')">100%</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: เลือกราคาอาหารจานเดียว (59 / 79 บาท) -->
+  <div class="modal-backdrop" id="variantModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="variantModalTitle">เลือกตัวเลือกเมนู</span>
+        <button class="btn btn-outline" onclick="closeModal('variantModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="option-grid" id="variantOptions"></div>
+      </div>
     </div>
   </div>
 
   <!-- Modal: พิซซ่าครึ่งหน้า -->
-  <div class="modal-backdrop" id="pizzaModal">
+  <div class="modal-backdrop" id="halfPizzaModal">
     <div class="modal">
-      <h3>สั่งพิซซ่าครึ่งหน้า (คิดราคาตามหน้าที่แพงที่สุด)</h3>
-      <label>หน้าซ้าย</label>
-      <select id="pizzaLeft" style="width:100%;margin:4px 0 10px;"></select>
-      <label>หน้าขวา</label>
-      <select id="pizzaRight" style="width:100%;margin:4px 0 10px;"></select>
-      <div id="pizzaPreview" class="muted" style="margin-bottom:10px;"></div>
-      <div class="toolbar">
-        <button onclick="closeModal('pizzaModal')">ยกเลิก</button>
-        <button class="primary" onclick="addHalfPizzaToCart()">เพิ่มลงรายการ</button>
+      <div class="modal-header">
+        <span>🍕 เลือกพิซซ่าครึ่งหน้า</span>
+        <button class="btn btn-outline" onclick="closeModal('halfPizzaModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>หน้าครึ่งแรก</label>
+          <select id="pizzaHalf1" onchange="updateHalfPizzaPrice()"></select>
+        </div>
+        <div class="form-group">
+          <label>หน้าครึ่งหลัง</label>
+          <select id="pizzaHalf2" onchange="updateHalfPizzaPrice()"></select>
+        </div>
+        <div class="change-box">
+          <span>ราคาคิดตามหน้าแพงสุด:</span>
+          <span id="halfPizzaPriceText">0 ฿</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('halfPizzaModal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="addHalfPizzaToCart()">เพิ่มลงตะกร้า</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: ชำระเงิน -->
-  <div class="modal-backdrop" id="checkoutModal">
+  <!-- Modal: รับเงิน & ทอนเงิน -->
+  <div class="modal-backdrop" id="paymentModal">
     <div class="modal">
-      <h3>รับชำระเงิน</h3>
-      <div class="row-between"><span>ยอดสินค้า</span><strong id="paySubtotal">0 บาท</strong></div>
-      <div style="margin:10px 0;">
-        <label>ส่วนลด (บาท)</label>
-        <input type="number" id="payDiscount" value="0" min="0" oninput="updateChangeCalc()" style="width:100%;" />
+      <div class="modal-header">
+        <span id="paymentModalTitle">ชำระเงิน</span>
+        <button class="btn btn-outline" onclick="closeModal('paymentModal')">✕</button>
       </div>
-      <div class="row-between"><span>ยอดที่ต้องชำระ</span><strong class="total-box" id="payNet">0 บาท</strong></div>
-      <div class="pill-group">
-        <button class="soft" onclick="setPaidExact()">จ่ายพอดี</button>
-        <button class="soft" onclick="setPaidAmount(100)">แบงก์ 100</button>
-        <button class="soft" onclick="setPaidAmount(500)">แบงก์ 500</button>
-        <button class="soft" onclick="setPaidAmount(1000)">แบงก์ 1000</button>
+      <div class="modal-body">
+        <div class="summary-row" style="font-size:1.15rem;">
+          <span>ยอดที่ต้องชำระสุทธิ:</span>
+          <strong id="payNetAmount" style="color:var(--primary-dark); font-size:1.4rem;">0 ฿</strong>
+        </div>
+
+        <div class="form-group">
+          <label>เลือกจำนวนเงินที่ลูกค้าจ่าย (อัตโนมัติ)</label>
+          <div class="cash-btn-grid">
+            <button class="opt-btn" onclick="setQuickCash('exact')">จ่ายพอดี</button>
+            <button class="opt-btn" onclick="setQuickCash(100)">100 ฿</button>
+            <button class="opt-btn" onclick="setQuickCash(500)">500 ฿</button>
+            <button class="opt-btn" onclick="setQuickCash(1000)">1,000 ฿</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>หรือพิมพ์จำนวนเงินที่รับมา (บาท)</label>
+          <input type="number" class="big-input" id="cashReceivedInput" min="0" placeholder="0" oninput="calcChange()" />
+        </div>
+
+        <div class="change-box" id="changeBox">
+          <span id="changeLabel">เงินทอน</span>
+          <span id="changeAmount">0 ฿</span>
+        </div>
       </div>
-      <input type="number" id="payReceived" placeholder="พิมพ์จำนวนเงินที่รับมา" oninput="updateChangeCalc()" style="width:100%;" />
-      <div class="row-between" style="margin:12px 0;">
-        <span>เงินทอน</span>
-        <strong class="total-box" id="payChange" style="color:var(--ok);">0 บาท</strong>
-      </div>
-      <div class="toolbar">
-        <button onclick="closeModal('checkoutModal')">ยกเลิก</button>
-        <button class="primary" onclick="completeOrder()">ยืนยันบันทึกบิล</button>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('paymentModal')">ยกเลิก</button>
+        <button class="btn btn-success" onclick="confirmOrder()" id="confirmPayBtn">ยืนยันบันทึกบิล</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: สรุปสินค้าที่ขายได้ / กำไร -->
-  <div class="modal-backdrop" id="itemSummaryModal">
-    <div class="modal">
-      <h3>สรุปสินค้าที่ขายได้วันนี้</h3>
-      <div id="itemSummaryBody"></div>
-      <button style="margin-top:12px;" onclick="closeModal('itemSummaryModal')">ปิด</button>
+  <!-- Modal: รายรับวันนี้ & ประวัติบิล -->
+  <div class="modal-backdrop" id="dailyReportModal">
+    <div class="modal wide">
+      <div class="modal-header">
+        <span>📊 รายรับประจำวัน (<span id="reportDateLabel"></span>)</span>
+        <button class="btn btn-outline" onclick="closeModal('dailyReportModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">ยอดขายก่อนส่วนลด</div>
+            <div class="stat-val" id="statGross">0 ฿</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ส่วนลดรวม</div>
+            <div class="stat-val" style="color:var(--danger);" id="statDiscount">0 ฿</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">รายรับคงเหลือสุทธิ</div>
+            <div class="stat-val" style="color:var(--success);" id="statNet">0 ฿</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">จำนวนบิลทั้งหมด</div>
+            <div class="stat-val" id="statBills">0 บิล</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-info" onclick="toggleSoldItemsSummary()">📦 สรุปจำนวนสินค้าที่ขายได้วันนี้</button>
+          <button class="btn btn-primary" onclick="exportDailyPDF()">📄 บันทึกเป็น PDF (ส่ง LINE/อีเมล)</button>
+          <button class="btn btn-outline" style="margin-left:auto; color:var(--danger); border-color:#fca5a5;" onclick="clearTodayOrders()">ล้างประวัติวันนี้</button>
+        </div>
+
+        <!-- สรุปสินค้าที่ขายได้ -->
+        <div id="soldItemsSummaryBox" style="display:none; background:#fafaf9; border:1.5px solid var(--border); border-radius:12px; padding:0.75rem;">
+          <h4 style="margin:0 0 0.5rem 0;">สรุปยอดขายแยกตามรายการสินค้า</h4>
+          <div id="soldItemsTableWrap"></div>
+        </div>
+
+        <h4 style="margin:0.4rem 0 0 0;">ประวัติคำสั่งซื้อแยกตามบิล (กดแก้ไขเพิ่ม/ลดได้)</h4>
+        <div id="billListWrap" style="display:flex; flex-direction:column; gap:0.6rem;"></div>
+      </div>
     </div>
   </div>
+
+  <!-- Modal: จัดการเมนู/ราคา -->
+  <div class="modal-backdrop" id="menuManagerModal">
+    <div class="modal wide">
+      <div class="modal-header">
+        <span>⚙️ เพิ่ม / ลบ / แก้ไขราคาเมนู</span>
+        <button class="btn btn-outline" onclick="closeModal('menuManagerModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#fafaf9; border:1.5px solid var(--border); border-radius:12px; padding:0.8rem;">
+          <h4 style="margin:0 0 0.5rem 0;">เพิ่มเมนูใหม่</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>หมวดหมู่</label>
+              <select id="newMenuCat"></select>
+            </div>
+            <div class="form-group">
+              <label>ชื่อสินค้า</label>
+              <input type="text" id="newMenuName" placeholder="เช่น ลาเต้มิ้นท์" />
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:0.5rem;">
+            <div class="form-group">
+              <label>ราคา (บาท)</label>
+              <input type="number" id="newMenuPrice" placeholder="55" min="0" />
+            </div>
+            <div class="form-group">
+              <label>มีตัวเลือกความหวานไหม?</label>
+              <select id="newMenuSweet">
+                <option value="true">มี (0%, 25%, 50%, 100%)</option>
+                <option value="false">ไม่มี</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-success" style="margin-top:0.6rem;" onclick="addNewMenu()">+ เพิ่มเมนู</button>
+        </div>
+
+        <h4 style="margin:0.4rem 0 0 0;">รายการเมนูทั้งหมด (แก้ราคาได้ทันที)</h4>
+        <div style="overflow-x:auto;">
+          <table id="manageMenuTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- พื้นที่ซ่อนสำหรับเรนเดอร์ PDF -->
+  <div id="pdfPrintArea"></div>
 
   <script>
-    const CATEGORIES = [
-      'เมนูกาแฟและนม', 'เมนูชานม', 'เมนูมัทฉะ', 'เมนูเลม่อน',
-      'เมนูพิซซ่า', 'เมนูทานเล่น + พวงกุญแจ', 'เมนูอาหารจานเดียว'
+    // ==============================
+    // ข้อมูลเมนูเริ่มต้น เสือใหญ่คาเฟ่
+    // ==============================
+    const DEFAULT_CATEGORIES = [
+      'เมนูกาแฟและนม',
+      'เมนูชานม',
+      'เมนูมัทฉะ',
+      'เมนูเลม่อน',
+      'เมนูพิซซ่า',
+      'เมนูทานเล่น + พวงกุญแจ',
+      'เมนูอาหารจานเดียว'
     ];
-    const SWEET_CATS = ['เมนูกาแฟและนม', 'เมนูชานม', 'เมนูมัทฉะ', 'เมนูเลม่อน'];
 
-    const DEFAULT_MENU = [
-      ['เมนูกาแฟและนม','อเมริกาโน่',50],['เมนูกาแฟและนม','เอสเปรสโซ่',55],['เมนูกาแฟและนม','ลาเต้',59],
-      ['เมนูกาแฟและนม','คาปูชิโน่',59],['เมนูกาแฟและนม','มอคค่า',59],['เมนูกาแฟและนม','อเมริกาโน่ส้ม',55],
-      ['เมนูกาแฟและนม','อเมริกาโน่น้ำผึ้งมะนาว',55],['เมนูกาแฟและนม','อเมริกาโน่มะพร้าว',55],
-      ['เมนูกาแฟและนม','คาราเมลมัคคิอาโต้',59],['เมนูกาแฟและนม','โกโก้',55],['เมนูกาแฟและนม','นมชมพู',50],
-      ['เมนูกาแฟและนม','นมสดคาราเมล',55],
-      ['เมนูชานม','ชาไทย',55],['เมนูชานม','ชาเขียว',55],['เมนูชานม','ชาไทยมะพร้าว',55],
-      ['เมนูชานม','ชาเขียวมะพร้าว',55],['เมนูชานม','ชาไทยสตอเบอร์รี่',55],['เมนูชานม','ชาเขียวสตอเบอร์รี่',55],
-      ['เมนูชานม','ชาไทยมะนาว',55],
-      ['เมนูมัทฉะ','เพียวมัทฉะ',59],['เมนูมัทฉะ','มัทฉะลาเต้',59],['เมนูมัทฉะ','มัทฉะสตอเบอร์รีลาเต้',65],
-      ['เมนูมัทฉะ','เอสเปรสโซ่มัทฉะลาเต้',65],['เมนูมัทฉะ','มัทฉะโกโก้',59],['เมนูมัทฉะ','มัทฉะน้ำผึ้งมะนาว',59],
-      ['เมนูมัทฉะ','มัทฉะส้ม',59],
-      ['เมนูเลม่อน','ชาเลม่อนออริจินอล',55],['เมนูเลม่อน','ชาเลม่อนเสาวรส',55],
-      ['เมนูเลม่อน','ชาเลม่อนสตอเบอร์รี่',55],['เมนูเลม่อน','ชาเลม่อนลิ้นจี่',55],
-      ['เมนูพิซซ่า','เพิ่มชีส',10],['เมนูพิซซ่า','ฮาวายเอี้ยน',229],['เมนูพิซซ่า','ซีฟู๊ดค็อกเทล',249],
-      ['เมนูพิซซ่า','แฮมชีล',199],['เมนูพิซซ่า','ไส้กรอกเบคอน',199],['เมนูพิซซ่า','ปูอัดไส้กรอก',199],
-      ['เมนูพิซซ่า','ทูน่า',199],['เมนูพิซซ่า','ดับเบิ้ลชีส',199],['เมนูพิซซ่า','ผักโขมชีส',199],
-      ['เมนูพิซซ่า','ข้าวโพดชีส',199],['เมนูพิซซ่า','สาหร่ายไข่กุ้ง',199],
-      ['เมนูทานเล่น + พวงกุญแจ','เฟรนฟรายส์',59],['เมนูทานเล่น + พวงกุญแจ','ไก่ป๊อบ',69],
-      ['เมนูทานเล่น + พวงกุญแจ','นักเก็ตไก่',69],['เมนูทานเล่น + พวงกุญแจ','ชีสบอล',69],
-      ['เมนูทานเล่น + พวงกุญแจ','ชุดรวมมิตร',99],['เมนูทานเล่น + พวงกุญแจ','น้ำเปล่า',10],
-      ['เมนูทานเล่น + พวงกุญแจ','น้ำอัดลม',25],['เมนูทานเล่น + พวงกุญแจ','เบียร์ลีโอกระป๋อง',63],
-      ['เมนูทานเล่น + พวงกุญแจ','เบียร์สิงห์กระป๋อง',65],['เมนูทานเล่น + พวงกุญแจ','เค้กโบราณ',35],
-      ['เมนูทานเล่น + พวงกุญแจ','มินิเค้ก',35],['เมนูทานเล่น + พวงกุญแจ','เค้กไข่ 1 กล่อง',25],
-      ['เมนูทานเล่น + พวงกุญแจ','เค้กไข่ 2 กล่อง',45],['เมนูทานเล่น + พวงกุญแจ','คุกกี้',29],
-      ['เมนูทานเล่น + พวงกุญแจ','พวงกุญแจ',30],
-      ['เมนูอาหารจานเดียว','ผัดกระเพรา',59],['เมนูอาหารจานเดียว','ข้าวผัด',59],
-      ['เมนูอาหารจานเดียว','ข้าวไข่ข้น',59],['เมนูอาหารจานเดียว','ข้าวไข่เจียว',59],
-      ['เมนูอาหารจานเดียว','เพิ่มไข่ดาว',10]
-    ].map(([category, name, price], idx) => ({ id: 'm_' + idx, category, name, price }));
+    const DEFAULT_MENUS = [
+      // เมนูกาแฟและนม
+      { id: 'c1', cat: 'เมนูกาแฟและนม', name: 'อเมริกาโน่', price: 50, hasSweet: true },
+      { id: 'c2', cat: 'เมนูกาแฟและนม', name: 'เอสเปรสโซ่', price: 55, hasSweet: true },
+      { id: 'c3', cat: 'เมนูกาแฟและนม', name: 'ลาเต้', price: 59, hasSweet: true },
+      { id: 'c4', cat: 'เมนูกาแฟและนม', name: 'คาปูชิโน่', price: 59, hasSweet: true },
+      { id: 'c5', cat: 'เมนูกาแฟและนม', name: 'มอคค่า', price: 59, hasSweet: true },
+      { id: 'c6', cat: 'เมนูกาแฟและนม', name: 'อเมริกาโน่ส้ม', price: 55, hasSweet: true },
+      { id: 'c7', cat: 'เมนูกาแฟและนม', name: 'อเมริกาโน่น้ำผึ้งมะนาว', price: 55, hasSweet: true },
+      { id: 'c8', cat: 'เมนูกาแฟและนม', name: 'อเมริกาโน่มะพร้าว', price: 55, hasSweet: true },
+      { id: 'c9', cat: 'เมนูกาแฟและนม', name: 'คาราเมลมัคคิอาโต้', price: 59, hasSweet: true },
+      { id: 'c10', cat: 'เมนูกาแฟและนม', name: 'โกโก้', price: 55, hasSweet: true },
+      { id: 'c11', cat: 'เมนูกาแฟและนม', name: 'นมชมพู', price: 50, hasSweet: true },
+      { id: 'c12', cat: 'เมนูกาแฟและนม', name: 'นมสดคาราเมล', price: 55, hasSweet: true },
+      { id: 'c13', cat: 'เมนูกาแฟและนม', name: 'เพิ่มครีมชีส', price: 10, hasSweet: false },
 
-    let menu = JSON.parse(localStorage.getItem('sy_menu') || 'null') || DEFAULT_MENU;
-    let activeCategory = CATEGORIES[0];
-    let orderMode = 'ทานที่ร้าน';
+      // เมนูชานม
+      { id: 't1', cat: 'เมนูชานม', name: 'ชาไทย', price: 55, hasSweet: true },
+      { id: 't2', cat: 'เมนูชานม', name: 'ชาเขียว', price: 55, hasSweet: true },
+      { id: 't3', cat: 'เมนูชานม', name: 'ชาไทยมะพร้าว', price: 55, hasSweet: true },
+      { id: 't4', cat: 'เมนูชานม', name: 'ชาเขียวมะพร้าว', price: 55, hasSweet: true },
+      { id: 't5', cat: 'เมนูชานม', name: 'ชาไทยสตอเบอร์รี่', price: 55, hasSweet: true },
+      { id: 't6', cat: 'เมนูชานม', name: 'ชาเขียวสตอเบอร์รี่', price: 55, hasSweet: true },
+      { id: 't7', cat: 'เมนูชานม', name: 'ชาไทยมะนาว', price: 55, hasSweet: true },
+
+      // เมนูมัทฉะ
+      { id: 'm1', cat: 'เมนูมัทฉะ', name: 'เพียวมัทฉะ', price: 59, hasSweet: true },
+      { id: 'm2', cat: 'เมนูมัทฉะ', name: 'มัทฉะลาเต้', price: 59, hasSweet: true },
+      { id: 'm3', cat: 'เมนูมัทฉะ', name: 'มัทฉะสตอเบอร์รีลาเต้', price: 65, hasSweet: true },
+      { id: 'm4', cat: 'เมนูมัทฉะ', name: 'เอสเปรสโซ่มัทฉะลาเต้', price: 65, hasSweet: true },
+      { id: 'm5', cat: 'เมนูมัทฉะ', name: 'มัทฉะโกโก้', price: 59, hasSweet: true },
+      { id: 'm6', cat: 'เมนูมัทฉะ', name: 'มัทฉะน้ำผึ้งมะนาว', price: 59, hasSweet: true },
+      { id: 'm7', cat: 'เมนูมัทฉะ', name: 'มัทฉะส้ม', price: 59, hasSweet: true },
+
+      // เมนูเลม่อน
+      { id: 'l1', cat: 'เมนูเลม่อน', name: 'ชาเลม่อนออริจินอล', price: 55, hasSweet: true },
+      { id: 'l2', cat: 'เมนูเลม่อน', name: 'ชาเลม่อนเสาวรส', price: 55, hasSweet: true },
+      { id: 'l3', cat: 'เมนูเลม่อน', name: 'ชาเลม่อนสตอเบอร์รี่', price: 55, hasSweet: true },
+      { id: 'l4', cat: 'เมนูเลม่อน', name: 'ชาเลม่อนลิ้นจี่', price: 55, hasSweet: true },
+
+      // เมนูพิซซ่า
+      { id: 'p0', cat: 'เมนูพิซซ่า', name: 'เพิ่มชีส', price: 10, hasSweet: false, isAddon: true },
+      { id: 'p1', cat: 'เมนูพิซซ่า', name: 'ฮาวายเอี้ยน', price: 229, hasSweet: false },
+      { id: 'p2', cat: 'เมนูพิซซ่า', name: 'ซีฟู๊ดค็อกเทล', price: 249, hasSweet: false },
+      { id: 'p3', cat: 'เมนูพิซซ่า', name: 'แฮมชีล', price: 199, hasSweet: false },
+      { id: 'p4', cat: 'เมนูพิซซ่า', name: 'ไส้กรอกเบคอน', price: 199, hasSweet: false },
+      { id: 'p5', cat: 'เมนูพิซซ่า', name: 'ปูอัดไส้กรอก', price: 199, hasSweet: false },
+      { id: 'p6', cat: 'เมนูพิซซ่า', name: 'ทูน่า', price: 199, hasSweet: false },
+      { id: 'p7', cat: 'เมนูพิซซ่า', name: 'ดับเบิ้ลชีส', price: 199, hasSweet: false },
+      { id: 'p8', cat: 'เมนูพิซซ่า', name: 'ผักโขมชีส', price: 199, hasSweet: false },
+      { id: 'p9', cat: 'เมนูพิซซ่า', name: 'ข้าวโพดชีส', price: 199, hasSweet: false },
+      { id: 'p10', cat: 'เมนูพิซซ่า', name: 'สาหร่ายไข่กุ้ง', price: 199, hasSweet: false },
+
+      // เมนูทานเล่น + พวงกุญแจ
+      { id: 's1', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เฟรนฟรายส์', price: 59, hasSweet: false },
+      { id: 's2', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'ไก่ป๊อบ', price: 69, hasSweet: false },
+      { id: 's3', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'นักเก็ตไก่', price: 69, hasSweet: false },
+      { id: 's4', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'ชีสบอล', price: 69, hasSweet: false },
+      { id: 's5', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'ชุดรวมมิตร', price: 99, hasSweet: false },
+      { id: 's6', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'น้ำเปล่า', price: 10, hasSweet: false },
+      { id: 's7', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'น้ำอัดลม', price: 25, hasSweet: false },
+      { id: 's8', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เบียร์ลีโอกระป๋อง', price: 63, hasSweet: false },
+      { id: 's9', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เบียร์สิงห์กระป๋อง', price: 65, hasSweet: false },
+      { id: 's10', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กโบราณ', price: 35, hasSweet: false },
+      { id: 's11', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'มินิเค้ก', price: 35, hasSweet: false },
+      { id: 's12', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กไข่ 1 กล่อง', price: 25, hasSweet: false },
+      { id: 's13', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กไข่ 2 กล่อง', price: 45, hasSweet: false },
+      { id: 's14', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'คุกกี้', price: 29, hasSweet: false },
+      { id: 's15', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'พวงกุญแจ', price: 30, hasSweet: false },
+
+      // เมนูอาหารจานเดียว
+      { id: 'f1', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกระเพรา', price: 59, variants: [59, 79], hasSweet: false },
+      { id: 'f2', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวผัด', price: 59, variants: [59, 79], hasSweet: false },
+      { id: 'f3', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่ข้น', price: 59, hasSweet: false },
+      { id: 'f4', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่เจียว', price: 59, hasSweet: false },
+      { id: 'f5', cat: 'เมนูอาหารจานเดียว', name: 'เพิ่มไข่ดาว', price: 10, hasSweet: false }
+    ];
+
+    // ==============================
+    // State & LocalStorage
+    // ==============================
+    function getTodayKey() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10); // YYYY-MM-DD
+    }
+
+    function formatThaiDate(dateStr) {
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${Number(y) + 543}`;
+    }
+
+    let fontSize = Number(localStorage.getItem('sy_pos_font') || 16);
+    let menus = JSON.parse(localStorage.getItem('sy_pos_menus') || 'null') || DEFAULT_MENUS;
+    let activeCat = DEFAULT_CATEGORIES[0];
+    let orderType = 'ทานที่ร้าน';
     let cart = [];
-    let pendingSweetItem = null;
-    let fontScale = Number(localStorage.getItem('sy_font') || '1');
+    let editingBillId = null;
+    let pendingMenu = null;
 
-    const datePicker = document.getElementById('datePicker');
-    const todayStr = new Date().toISOString().slice(0, 10);
-    datePicker.value = todayStr;
-
-    function dayKey() { return 'sy_bills_' + datePicker.value; }
-    function getBills() { return JSON.parse(localStorage.getItem(dayKey()) || '[]'); }
-    function saveBills(b) { localStorage.setItem(dayKey(), JSON.stringify(b)); }
-    function saveMenu() { localStorage.setItem('sy_menu', JSON.stringify(menu)); }
-
-    function applyFont() {
-      document.documentElement.style.setProperty('--font-scale', fontScale);
-      localStorage.setItem('sy_font', String(fontScale));
-    }
-    function changeFont(delta) {
-      fontScale = Math.min(1.6, Math.max(0.85, Number((fontScale + delta).toFixed(2))));
-      applyFont();
+    function getTodayOrders() {
+      const key = 'sy_pos_orders_' + getTodayKey();
+      return JSON.parse(localStorage.getItem(key) || '[]');
     }
 
-    function switchTab(tab) {
-      ['pos','bills','report','menu'].forEach(t => {
-        document.getElementById('view-' + t).classList.toggle('active', t === tab);
-        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
-      });
-      if (tab === 'bills') renderBills();
-      if (tab === 'report') renderReport();
-      if (tab === 'menu') renderMenuManager();
+    function saveTodayOrders(orders) {
+      const key = 'sy_pos_orders_' + getTodayKey();
+      localStorage.setItem(key, JSON.stringify(orders));
     }
 
-    function setOrderMode(mode) {
-      orderMode = mode;
-      document.getElementById('modeDine').classList.toggle('active', mode === 'ทานที่ร้าน');
-      document.getElementById('modeTake').classList.toggle('active', mode === 'กลับบ้าน');
+    function saveMenus() {
+      localStorage.setItem('sy_pos_menus', JSON.stringify(menus));
     }
 
+    // ==============================
+    // Font Size Control
+    // ==============================
+    function applyFontSize() {
+      document.documentElement.style.setProperty('--base-font', fontSize + 'px');
+      document.getElementById('fontSizeLabel').textContent = fontSize + 'px';
+      localStorage.setItem('sy_pos_font', fontSize);
+    }
+    function changeFontSize(delta) {
+      fontSize = Math.min(26, Math.max(12, fontSize + delta));
+      applyFontSize();
+    }
+
+    // ==============================
+    // Render Categories & Menus
+    // ==============================
     function renderCategories() {
       const bar = document.getElementById('categoryBar');
-      bar.innerHTML = CATEGORIES.map(c =>
-        `<button class="${c === activeCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
-      ).join('');
-      document.getElementById('newMenuCat').innerHTML = CATEGORIES.map(c => `<option>${c}</option>`).join('');
-    }
-    function selectCategory(c) { activeCategory = c; renderCategories(); renderMenuGrid(); }
-
-    function renderMenuGrid() {
-      const items = menu.filter(m => m.category === activeCategory);
-      document.getElementById('menuGrid').innerHTML = items.map(m => `
-        <button class="menu-item" onclick="onTapMenu('${m.id}')">
-          <div>${m.name}</div>
-          <div class="price">${m.price} บาท</div>
-        </button>
-      `).join('');
+      bar.innerHTML = '';
+      DEFAULT_CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-btn' + (cat === activeCat ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCat = cat;
+          renderCategories();
+          renderMenus();
+        };
+        bar.appendChild(btn);
+      });
     }
 
-    function onTapMenu(id) {
-      const item = menu.find(m => m.id === id);
-      if (!item) return;
-      if (SWEET_CATS.includes(item.category)) {
-        pendingSweetItem = item;
-        document.getElementById('sweetTitle').textContent = `${item.name} — เลือกความหวาน`;
-        document.getElementById('sweetModal').classList.add('open');
+    function renderMenus() {
+      const pizzaBar = document.getElementById('pizzaSpecialBar');
+      pizzaBar.style.display = activeCat === 'เมนูพิซซ่า' ? 'flex' : 'none';
+
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = '';
+      const filtered = menus.filter(m => m.cat === activeCat);
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        card.onclick = () => handleMenuClick(item);
+
+        const priceText = item.variants && item.variants.length
+          ? item.variants.join(' / ') + ' ฿'
+          : item.price + ' ฿';
+
+        card.innerHTML = `
+          <div class="menu-name">${item.name}</div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:0.25rem;">
+            <span class="menu-price">${priceText}</span>
+            ${item.hasSweet ? '<span class="menu-badge">เลือกหวานได้</span>' : ''}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function handleMenuClick(item) {
+      if (item.variants && item.variants.length > 0) {
+        pendingMenu = item;
+        document.getElementById('variantModalTitle').textContent = `เลือกตัวเลือก: ${item.name}`;
+        const wrap = document.getElementById('variantOptions');
+        wrap.innerHTML = '';
+        item.variants.forEach(v => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn';
+          btn.textContent = `${item.name} (${v} บาท)`;
+          btn.onclick = () => {
+            addToCart({
+              name: item.name,
+              price: Number(v),
+              note: `ราคา ${v}฿`
+            });
+            closeModal('variantModal');
+          };
+          wrap.appendChild(btn);
+        });
+        openModal('variantModal');
+      } else if (item.hasSweet) {
+        pendingMenu = item;
+        document.getElementById('sweetModalTitle').textContent = `ความหวาน: ${item.name}`;
+        openModal('sweetModal');
       } else {
-        addCartItem({ name: item.name, price: item.price, note: '' });
+        addToCart({ name: item.name, price: Number(item.price), note: '' });
       }
     }
-    function confirmAddWithSweet(sweet) {
-      if (!pendingSweetItem) return;
-      addCartItem({ name: pendingSweetItem.name, price: pendingSweetItem.price, note: `หวาน ${sweet}` });
-      pendingSweetItem = null;
+
+    function selectSweet(sweetText) {
+      if (pendingMenu) {
+        addToCart({
+          name: pendingMenu.name,
+          price: Number(pendingMenu.price),
+          note: sweetText
+        });
+        pendingMenu = null;
+      }
       closeModal('sweetModal');
     }
 
+    // ==============================
+    // Half-and-Half Pizza
+    // ==============================
     function openHalfPizzaModal() {
-      const pizzas = menu.filter(m => m.category === 'เมนูพิซซ่า' && m.name !== 'เพิ่มชีส');
-      const opts = pizzas.map(p => `<option value="${p.id}">${p.name} (${p.price} บาท)</option>`).join('');
-      document.getElementById('pizzaLeft').innerHTML = opts;
-      document.getElementById('pizzaRight').innerHTML = opts;
-      const updatePreview = () => {
-        const l = pizzas.find(p => p.id === document.getElementById('pizzaLeft').value);
-        const r = pizzas.find(p => p.id === document.getElementById('pizzaRight').value);
-        const maxPrice = Math.max(l?.price || 0, r?.price || 0);
-        document.getElementById('pizzaPreview').textContent = `ราคาครึ่งหน้า (อิงหน้าที่แพงสุด): ${maxPrice} บาท`;
-      };
-      document.getElementById('pizzaLeft').onchange = updatePreview;
-      document.getElementById('pizzaRight').onchange = updatePreview;
-      updatePreview();
-      document.getElementById('pizzaModal').classList.add('open');
-    }
-    function addHalfPizzaToCart() {
-      const pizzas = menu.filter(m => m.category === 'เมนูพิซซ่า' && m.name !== 'เพิ่มชีส');
-      const l = pizzas.find(p => p.id === document.getElementById('pizzaLeft').value);
-      const r = pizzas.find(p => p.id === document.getElementById('pizzaRight').value);
-      const price = Math.max(l.price, r.price);
-      addCartItem({ name: `พิซซ่าครึ่งหน้า: ${l.name}/${r.name}`, price, note: 'อิงราคาสูงสุด' });
-      closeModal('pizzaModal');
-    }
-
-    function addCartItem(entry) {
-      const found = cart.find(c => c.name === entry.name && c.note === entry.note && c.price === entry.price);
-      if (found) found.qty += 1;
-      else cart.push({ ...entry, qty: 1 });
-      renderCart();
-    }
-    function renderCart() {
-      const el = document.getElementById('cartList');
-      if (!cart.length) { el.innerHTML = '<div class="muted">ยังไม่ได้เลือกรายการ</div>'; }
-      else {
-        el.innerHTML = cart.map((c, i) => `
-          <div class="cart-row">
-            <div class="row-between">
-              <strong>${c.name}</strong>
-              <span>${c.price * c.qty} บาท</span>
-            </div>
-            <div class="row-between" style="margin-top:6px;">
-              <span class="muted">${c.note || '-'}</span>
-              <div class="toolbar">
-                <button onclick="changeCartQty(${i},-1)">-</button>
-                <span>${c.qty}</span>
-                <button onclick="changeCartQty(${i},1)">+</button>
-              </div>
-            </div>
-          </div>
-        `).join('');
-      }
-      const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      document.getElementById('cartTotal').textContent = `${total} บาท`;
-    }
-    function changeCartQty(i, d) {
-      cart[i].qty += d;
-      if (cart[i].qty <= 0) cart.splice(i, 1);
-      renderCart();
-    }
-    function clearCart() { cart = []; renderCart(); }
-
-    function openCheckoutModal() {
-      if (!cart.length) return alert('กรุณาเลือกรายการก่อน');
-      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      document.getElementById('paySubtotal').textContent = `${subtotal} บาท`;
-      document.getElementById('payDiscount').value = 0;
-      document.getElementById('payReceived').value = '';
-      updateChangeCalc();
-      document.getElementById('checkoutModal').classList.add('open');
-    }
-    function setPaidExact() {
-      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const disc = Number(document.getElementById('payDiscount').value || 0);
-      document.getElementById('payReceived').value = Math.max(0, subtotal - disc);
-      updateChangeCalc();
-    }
-    function setPaidAmount(amt) {
-      document.getElementById('payReceived').value = amt;
-      updateChangeCalc();
-    }
-    function updateChangeCalc() {
-      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const disc = Math.max(0, Number(document.getElementById('payDiscount').value || 0));
-      const net = Math.max(0, subtotal - disc);
-      const rec = Number(document.getElementById('payReceived').value || 0);
-      document.getElementById('payNet').textContent = `${net} บาท`;
-      document.getElementById('payChange').textContent = `${Math.max(0, rec - net)} บาท`;
-    }
-    function completeOrder() {
-      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      const discount = Math.max(0, Number(document.getElementById('payDiscount').value || 0));
-      const net = Math.max(0, subtotal - discount);
-      const received = Number(document.getElementById('payReceived').value || 0);
-      if (received < net) return alert('จำนวนเงินที่รับมาน้อยกว่ายอดสุทธิ');
-
-      const bills = getBills();
-      const now = new Date();
-      bills.push({
-        id: 'B' + String(bills.length + 1).padStart(3, '0'),
-        time: now.toTimeString().slice(0, 5),
-        mode: orderMode,
-        items: JSON.parse(JSON.stringify(cart)),
-        discount,
-        received,
-        change: received - net
+      const pizzas = menus.filter(m => m.cat === 'เมนูพิซซ่า' && !m.isAddon);
+      const s1 = document.getElementById('pizzaHalf1');
+      const s2 = document.getElementById('pizzaHalf2');
+      s1.innerHTML = '';
+      s2.innerHTML = '';
+      pizzas.forEach((p, idx) => {
+        const opt1 = new Option(`${p.name} (${p.price}฿)`, p.id);
+        const opt2 = new Option(`${p.name} (${p.price}฿)`, p.id);
+        s1.add(opt1);
+        s2.add(opt2);
       });
-      saveBills(bills);
-      clearCart();
-      closeModal('checkoutModal');
-      alert('บันทึกบิลเรียบร้อย');
+      if (pizzas.length > 1) s2.selectedIndex = 1;
+      updateHalfPizzaPrice();
+      openModal('halfPizzaModal');
     }
 
-    function renderBills() {
-      const bills = getBills();
-      const el = document.getElementById('billsList');
-      if (!bills.length) { el.innerHTML = '<div class="muted">ยังไม่มีบิลในวันนี้</div>'; return; }
-      el.innerHTML = bills.map((b, bi) => {
-        const sub = b.items.reduce((s, i) => s + i.price * i.qty, 0);
-        const net = Math.max(0, sub - (b.discount || 0));
-        return `
-          <div class="bill-card">
-            <div class="row-between">
-              <strong>บิล ${b.id} (${b.time}) — ${b.mode}</strong>
-              <strong>สุทธิ ${net} บาท (ลด ${b.discount || 0})</strong>
-            </div>
-            ${b.items.map((it, ii) => `
-              <div class="row-between" style="margin-top:6px;">
-                <span>${it.name} ${it.note ? `(${it.note})` : ''} x${it.qty}</span>
-                <div class="toolbar">
-                  <button onclick="editBillQty(${bi},${ii},-1)">-</button>
-                  <button onclick="editBillQty(${bi},${ii},1)">+</button>
-                </div>
+    function updateHalfPizzaPrice() {
+      const p1 = menus.find(m => m.id === document.getElementById('pizzaHalf1').value);
+      const p2 = menus.find(m => m.id === document.getElementById('pizzaHalf2').value);
+      if (!p1 || !p2) return;
+      const maxPrice = Math.max(Number(p1.price), Number(p2.price));
+      document.getElementById('halfPizzaPriceText').textContent = `${maxPrice} ฿`;
+    }
+
+    function addHalfPizzaToCart() {
+      const p1 = menus.find(m => m.id === document.getElementById('pizzaHalf1').value);
+      const p2 = menus.find(m => m.id === document.getElementById('pizzaHalf2').value);
+      if (!p1 || !p2) return;
+      const maxPrice = Math.max(Number(p1.price), Number(p2.price));
+      addToCart({
+        name: `พิซซ่าครึ่งหน้า (${p1.name}/${p2.name})`,
+        price: maxPrice,
+        note: `คิดตามหน้าแพงสุด`
+      });
+      closeModal('halfPizzaModal');
+    }
+
+    // ==============================
+    // Cart Logic
+    // ==============================
+    function setOrderType(type) {
+      orderType = type;
+      document.getElementById('btnDineIn').classList.toggle('active', type === 'ทานที่ร้าน');
+      document.getElementById('btnTakeAway').classList.toggle('active', type === 'กลับบ้าน');
+    }
+
+    function addToCart(entry) {
+      const key = `${entry.name}|${entry.price}|${entry.note}`;
+      const existing = cart.find(c => c.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...entry, key, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function updateCartQty(idx, delta) {
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      document.getElementById('discountInput').value = 0;
+      if (editingBillId) cancelEditBill();
+      renderCart();
+    }
+
+    function getCartTotals() {
+      const subTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const discount = Math.max(0, Number(document.getElementById('discountInput').value) || 0);
+      const netTotal = Math.max(0, subTotal - discount);
+      return { subTotal, discount, netTotal };
+    }
+
+    function renderCart() {
+      const wrap = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        wrap.innerHTML = '<div class="cart-empty">ยังไม่มีรายการสินค้า<br />แตะเมนูทางซ้ายเพื่อเลือก</div>';
+      } else {
+        wrap.innerHTML = '';
+        cart.forEach((item, idx) => {
+          const el = document.createElement('div');
+          el.className = 'cart-item';
+          el.innerHTML = `
+            <div class="cart-item-top">
+              <div>
+                <div class="cart-item-name">${item.name}</div>
+                ${item.note ? `<div class="cart-item-note">${item.note}</div>` : ''}
               </div>
-            `).join('')}
-            <div class="toolbar" style="margin-top:8px;">
-              <select id="addToBill_${bi}">
-                ${menu.map(m => `<option value="${m.id}">${m.name} (${m.price})</option>`).join('')}
-              </select>
-              <button class="soft" onclick="addMenuToBill(${bi})">+ เพิ่มเมนูเข้าบิล</button>
+              <button class="btn btn-outline" style="padding:0.1rem 0.4rem; font-size:0.75rem;" onclick="updateCartQty(${idx}, -${item.qty})">ลบ</button>
             </div>
-          </div>
-        `;
-      }).join('');
-    }
-    function editBillQty(bi, ii, delta) {
-      const bills = getBills();
-      bills[bi].items[ii].qty += delta;
-      if (bills[bi].items[ii].qty <= 0) bills[bi].items.splice(ii, 1);
-      saveBills(bills); renderBills();
-    }
-    function addMenuToBill(bi) {
-      const m = menu.find(x => x.id === document.getElementById('addToBill_' + bi).value);
-      if (!m) return;
-      const bills = getBills();
-      const existing = bills[bi].items.find(x => x.name === m.name && !x.note);
-      if (existing) existing.qty += 1;
-      else bills[bi].items.push({ name: m.name, price: m.price, note: '', qty: 1 });
-      saveBills(bills); renderBills();
+            <div class="cart-item-bottom">
+              <div class="qty-ctrl">
+                <button class="qty-btn" onclick="updateCartQty(${idx}, -1)">-</button>
+                <span style="min-width:22px; text-align:center; font-weight:700;">${item.qty}</span>
+                <button class="qty-btn" onclick="updateCartQty(${idx}, 1)">+</button>
+              </div>
+              <div class="cart-item-price">${(item.price * item.qty).toLocaleString()} ฿</div>
+            </div>
+          `;
+          wrap.appendChild(el);
+        });
+      }
+
+      const { subTotal, netTotal } = getCartTotals();
+      document.getElementById('subTotalText').textContent = `${subTotal.toLocaleString()} ฿`;
+      document.getElementById('netTotalText').textContent = `${netTotal.toLocaleString()} ฿`;
     }
 
-    function renderReport() {
-      const bills = getBills();
-      let gross = 0, discountSum = 0, netSum = 0;
-      const rows = bills.map(b => {
-        const sub = b.items.reduce((s, i) => s + i.price * i.qty, 0);
-        const disc = b.discount || 0;
-        const net = Math.max(0, sub - disc);
-        gross += sub; discountSum += disc; netSum += net;
-        return `<tr><td>${b.time}</td><td>${b.id}</td><td>${b.mode}</td><td>${disc}</td><td>${net} บาท</td></tr>`;
-      }).join('');
-      document.getElementById('reportSummary').innerHTML =
-        `วันที่ <strong>${datePicker.value}</strong> | จำนวนบิล: <strong>${bills.length}</strong> | ยอดก่อนลด: <strong>${gross}</strong> | ส่วนลด: <strong>${discountSum}</strong> | <strong>คงเหลือสุทธิ: ${netSum} บาท</strong>`;
-      document.getElementById('reportTableBody').innerHTML = rows || '<tr><td colspan="5">ไม่มีข้อมูล</td></tr>';
+    // ==============================
+    // Payment Modal
+    // ==============================
+    function openPaymentModal() {
+      if (cart.length === 0) {
+        alert('กรุณาเลือกรายการสินค้าอย่างน้อย 1 รายการครับ');
+        return;
+      }
+      const { netTotal } = getCartTotals();
+      document.getElementById('paymentModalTitle').textContent = editingBillId
+        ? `บันทึกการแก้ไขบิล #${editingBillId}`
+        : 'รับเงิน / คิดเงิน';
+      document.getElementById('payNetAmount').textContent = `${netTotal.toLocaleString()} ฿`;
+      document.getElementById('cashReceivedInput').value = netTotal;
+      calcChange();
+      openModal('paymentModal');
     }
 
-    function openItemSummaryModal() {
-      const bills = getBills();
-      const map = new Map();
-      let totalQty = 0, gross = 0, discountSum = 0;
-      bills.forEach(b => {
-        discountSum += b.discount || 0;
-        b.items.forEach(it => {
-          totalQty += it.qty;
-          gross += it.price * it.qty;
-          const prev = map.get(it.name) || { qty: 0, amount: 0 };
-          prev.qty += it.qty;
-          prev.amount += it.price * it.qty;
-          map.set(it.name, prev);
+    function setQuickCash(val) {
+      const { netTotal } = getCartTotals();
+      document.getElementById('cashReceivedInput').value = val === 'exact' ? netTotal : val;
+      calcChange();
+    }
+
+    function calcChange() {
+      const { netTotal } = getCartTotals();
+      const received = Number(document.getElementById('cashReceivedInput').value) || 0;
+      const diff = received - netTotal;
+      const box = document.getElementById('changeBox');
+      const label = document.getElementById('changeLabel');
+      const amt = document.getElementById('changeAmount');
+
+      if (diff >= 0) {
+        box.classList.remove('negative');
+        label.textContent = 'เงินทอน';
+        amt.textContent = `${diff.toLocaleString()} ฿`;
+      } else {
+        box.classList.add('negative');
+        label.textContent = 'เงินไม่พอ (ขาดอีก)';
+        amt.textContent = `${Math.abs(diff).toLocaleString()} ฿`;
+      }
+    }
+
+    function confirmOrder() {
+      const { subTotal, discount, netTotal } = getCartTotals();
+      const received = Number(document.getElementById('cashReceivedInput').value) || 0;
+      if (received < netTotal) {
+        alert('จำนวนเงินที่รับมาไม่พอชำระครับ');
+        return;
+      }
+      const change = received - netTotal;
+      const orders = getTodayOrders();
+
+      if (editingBillId) {
+        const idx = orders.findIndex(o => o.id === editingBillId);
+        if (idx !== -1) {
+          orders[idx] = {
+            ...orders[idx],
+            orderType,
+            items: JSON.parse(JSON.stringify(cart)),
+            subTotal,
+            discount,
+            netTotal,
+            received,
+            change,
+            updatedTime: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+          };
+        }
+        cancelEditBill();
+      } else {
+        const nextId = orders.length > 0 ? Math.max(...orders.map(o => o.id)) + 1 : 1;
+        const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        orders.push({
+          id: nextId,
+          time: timeStr,
+          orderType,
+          items: JSON.parse(JSON.stringify(cart)),
+          subTotal,
+          discount,
+          netTotal,
+          received,
+          change
+        });
+      }
+
+      saveTodayOrders(orders);
+      cart = [];
+      document.getElementById('discountInput').value = 0;
+      renderCart();
+      closeModal('paymentModal');
+    }
+
+    // ==============================
+    // Edit Existing Bill
+    // ==============================
+    function startEditBill(billId) {
+      const orders = getTodayOrders();
+      const bill = orders.find(o => o.id === billId);
+      if (!bill) return;
+      editingBillId = billId;
+      cart = JSON.parse(JSON.stringify(bill.items));
+      setOrderType(bill.orderType || 'ทานที่ร้าน');
+      document.getElementById('discountInput').value = bill.discount || 0;
+
+      document.getElementById('editingBillBanner').style.display = 'flex';
+      document.getElementById('editingBillText').textContent = `กำลังแก้ไขบิล #${billId}`;
+      document.getElementById('checkoutBtnText').textContent = `บันทึกการแก้ไขบิล #${billId}`;
+
+      renderCart();
+      closeModal('dailyReportModal');
+    }
+
+    function cancelEditBill() {
+      editingBillId = null;
+      document.getElementById('editingBillBanner').style.display = 'none';
+      document.getElementById('checkoutBtnText').textContent = 'คิดเงิน / สั่งรายการ';
+    }
+
+    function deleteBill(billId) {
+      if (!confirm(`ต้องการลบบิล #${billId} ใช่หรือไม่?`)) return;
+      const orders = getTodayOrders().filter(o => o.id !== billId);
+      saveTodayOrders(orders);
+      renderDailyReport();
+    }
+
+    // ==============================
+    // Daily Report & Sold Items Summary
+    // ==============================
+    function openDailyReportModal() {
+      document.getElementById('reportDateLabel').textContent = formatThaiDate(getTodayKey());
+      document.getElementById('soldItemsSummaryBox').style.display = 'none';
+      renderDailyReport();
+      openModal('dailyReportModal');
+    }
+
+    function renderDailyReport() {
+      const orders = getTodayOrders();
+      const gross = orders.reduce((s, o) => s + (o.subTotal || 0), 0);
+      const disc = orders.reduce((s, o) => s + (o.discount || 0), 0);
+      const net = orders.reduce((s, o) => s + (o.netTotal || 0), 0);
+
+      document.getElementById('statGross').textContent = `${gross.toLocaleString()} ฿`;
+      document.getElementById('statDiscount').textContent = `${disc.toLocaleString()} ฿`;
+      document.getElementById('statNet').textContent = `${net.toLocaleString()} ฿`;
+      document.getElementById('statBills').textContent = `${orders.length} บิล`;
+
+      // Sold Items Table
+      const map = {};
+      orders.forEach(o => {
+        o.items.forEach(item => {
+          const k = item.name;
+          if (!map[k]) map[k] = { name: k, qty: 0, total: 0 };
+          map[k].qty += item.qty;
+          map[k].total += item.price * item.qty;
         });
       });
-      const net = Math.max(0, gross - discountSum);
-      const listHtml = [...map.entries()].map(([name, v]) =>
-        `<tr><td>${name}</td><td>${v.qty}</td><td>${v.amount} บาท</td></tr>`
-      ).join('') || '<tr><td colspan="3">ยังไม่มีการขาย</td></tr>';
-      document.getElementById('itemSummaryBody').innerHTML = `
-        <p>ขายได้ทั้งหมด <strong>${totalQty}</strong> ชิ้น | ยอดรวม <strong>${gross}</strong> บาท | ส่วนลด <strong>${discountSum}</strong> บาท | <strong>คงเหลือหลังหักส่วนลด: ${net} บาท</strong></p>
-        <table><thead><tr><th>สินค้า</th><th>จำนวน</th><th>ยอดรวม</th></tr></thead><tbody>${listHtml}</tbody></table>
+      const rows = Object.values(map).sort((a, b) => b.qty - a.qty);
+      let tableHtml = `
+        <table>
+          <thead><tr><th>รายการสินค้า</th><th class="num">จำนวนขาย</th><th class="num">รวมเงิน (ก่อนส่วนลด)</th></tr></thead>
+          <tbody>
+            ${rows.length ? rows.map(r => `<tr><td>${r.name}</td><td class="num">${r.qty}</td><td class="num">${r.total.toLocaleString()} ฿</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;">ยังไม่มีรายการขาย</td></tr>'}
+          </tbody>
+        </table>
       `;
-      document.getElementById('itemSummaryModal').classList.add('open');
-    }
+      document.getElementById('soldItemsTableWrap').innerHTML = tableHtml;
 
-    function renderMenuManager() {
-      document.getElementById('menuManagerList').innerHTML = menu.map(m => `
-        <div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--line);">
-          <span><strong>${m.name}</strong> <span class="muted">(${m.category})</span></span>
-          <div class="toolbar">
-            <input type="number" value="${m.price}" onchange="updateMenuPrice('${m.id}', this.value)" style="width:90px;" />
-            <button onclick="deleteMenuItem('${m.id}')">ลบ</button>
+      // Bill List
+      const listWrap = document.getElementById('billListWrap');
+      if (orders.length === 0) {
+        listWrap.innerHTML = '<div style="text-align:center; color:var(--muted); padding:1.5rem;">ยังไม่มีบิลขายในวันนี้</div>';
+        return;
+      }
+
+      listWrap.innerHTML = '';
+      [...orders].reverse().forEach(o => {
+        const card = document.createElement('div');
+        card.className = 'bill-card';
+        const itemsText = o.items.map(i => `• ${i.name} ${i.note ? `(${i.note})` : ''} × ${i.qty} = ${(i.price * i.qty).toLocaleString()}฿`).join('<br />');
+        card.innerHTML = `
+          <div class="bill-card-head">
+            <div>
+              <strong>บิล #${o.id}</strong> | เวลา ${o.time} น. ${o.updatedTime ? `(แก้ไข ${o.updatedTime})` : ''} | <span style="color:var(--info); font-weight:600;">${o.orderType}</span>
+            </div>
+            <div style="display:flex; gap:0.35rem;">
+              <button class="btn btn-info" style="padding:0.25rem 0.55rem; font-size:0.8rem;" onclick="startEditBill(${o.id})">แก้ไขเพิ่ม/ลด</button>
+              <button class="btn btn-danger" style="padding:0.25rem 0.55rem; font-size:0.8rem;" onclick="deleteBill(${o.id})">ลบ</button>
+            </div>
           </div>
+          <div class="bill-items-list">${itemsText}</div>
+          <div style="display:flex; justify-content:space-between; font-size:0.9rem; border-top:1px solid #f3f4f6; padding-top:0.35rem;">
+            <span>รวม: ${o.subTotal.toLocaleString()}฿ | ส่วนลด: ${o.discount.toLocaleString()}฿</span>
+            <strong>สุทธิ: ${o.netTotal.toLocaleString()} ฿</strong>
+          </div>
+        `;
+        listWrap.appendChild(card);
+      });
+    }
+
+    function toggleSoldItemsSummary() {
+      const box = document.getElementById('soldItemsSummaryBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function clearTodayOrders() {
+      if (!confirm('ยืนยันล้างประวัติการขายทั้งหมดของวันนี้? (แนะนำให้กดเซฟ PDF ก่อนนะครับ)')) return;
+      saveTodayOrders([]);
+      renderDailyReport();
+    }
+
+    // ==============================
+    // Export PDF
+    // ==============================
+    async function exportDailyPDF() {
+      const orders = getTodayOrders();
+      const dateLabel = formatThaiDate(getTodayKey());
+      const gross = orders.reduce((s, o) => s + (o.subTotal || 0), 0);
+      const disc = orders.reduce((s, o) => s + (o.discount || 0), 0);
+      const net = orders.reduce((s, o) => s + (o.netTotal || 0), 0);
+
+      const map = {};
+      orders.forEach(o => {
+        o.items.forEach(item => {
+          const k = item.name;
+          if (!map[k]) map[k] = { name: k, qty: 0, total: 0 };
+          map[k].qty += item.qty;
+          map[k].total += item.price * item.qty;
+        });
+      });
+      const rows = Object.values(map).sort((a, b) => b.qty - a.qty);
+
+      const area = document.getElementById('pdfPrintArea');
+      area.innerHTML = `
+        <h2 style="margin:0 0 6px 0; text-align:center;">สรุปรายรับประจำวัน — เสือใหญ่คาเฟ่</h2>
+        <p style="margin:0 0 16px 0; text-align:center; font-size:14px;">วันที่: ${dateLabel} | จำนวนบิลทั้งหมด: ${orders.length} บิล</p>
+        <div style="display:flex; justify-content:space-between; border:1px solid #333; padding:10px 14px; margin-bottom:16px; border-radius:6px;">
+          <div><strong>ยอดขายก่อนส่วนลด:</strong> ${gross.toLocaleString()} บาท</div>
+          <div><strong>ส่วนลดรวม:</strong> ${disc.toLocaleString()} บาท</div>
+          <div><strong>คงเหลือสุทธิ:</strong> ${net.toLocaleString()} บาท</div>
         </div>
-      `).join('');
+        <h3 style="margin:10px 0 6px 0; font-size:15px;">สรุปสินค้าที่ขายได้วันนี้</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:16px;">
+          <thead>
+            <tr>
+              <th style="border:1px solid #999; padding:5px; text-align:left; background:#eee;">รายการสินค้า</th>
+              <th style="border:1px solid #999; padding:5px; text-align:right; background:#eee;">จำนวน</th>
+              <th style="border:1px solid #999; padding:5px; text-align:right; background:#eee;">รวมเงิน (บาท)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td style="border:1px solid #999; padding:5px;">${r.name}</td>
+                <td style="border:1px solid #999; padding:5px; text-align:right;">${r.qty}</td>
+                <td style="border:1px solid #999; padding:5px; text-align:right;">${r.total.toLocaleString()}</td>
+              </tr>
+            `).join('') || '<tr><td colspan="3" style="border:1px solid #999; padding:6px; text-align:center;">ไม่มีรายการขาย</td></tr>'}
+          </tbody>
+        </table>
+        <h3 style="margin:10px 0 6px 0; font-size:15px;">รายละเอียดบิลทั้งหมด</h3>
+        <table style="width:100%; border-collapse:collapse; font-size:11px;">
+          <thead>
+            <tr>
+              <th style="border:1px solid #999; padding:4px; background:#eee;">บิล/เวลา</th>
+              <th style="border:1px solid #999; padding:4px; background:#eee;">รายการ</th>
+              <th style="border:1px solid #999; padding:4px; background:#eee;">ประเภท</th>
+              <th style="border:1px solid #999; padding:4px; text-align:right; background:#eee;">ส่วนลด</th>
+              <th style="border:1px solid #999; padding:4px; text-align:right; background:#eee;">สุทธิ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${orders.map(o => `
+              <tr>
+                <td style="border:1px solid #999; padding:4px;">#${o.id} (${o.time})</td>
+                <td style="border:1px solid #999; padding:4px;">${o.items.map(i => `${i.name} x${i.qty}`).join(', ')}</td>
+                <td style="border:1px solid #999; padding:4px;">${o.orderType}</td>
+                <td style="border:1px solid #999; padding:4px; text-align:right;">${o.discount.toLocaleString()}</td>
+                <td style="border:1px solid #999; padding:4px; text-align:right;">${o.netTotal.toLocaleString()}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      const canvas = await html2canvas(area, { scale: 2, useCORS: true });
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      let heightLeft = pdfHeight;
+      let position = 0;
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - pdfHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
+        heightLeft -= pageHeight;
+      }
+
+      pdf.save(`รายรับ_เสือใหญ่คาเฟ่_${getTodayKey()}.pdf`);
     }
-    function addMenuItem() {
-      const category = document.getElementById('newMenuCat').value;
+
+    // ==============================
+    // Menu Manager (Add / Delete / Edit Price)
+    // ==============================
+    function openMenuManagerModal() {
+      const catSel = document.getElementById('newMenuCat');
+      catSel.innerHTML = DEFAULT_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      renderManageMenuTable();
+      openModal('menuManagerModal');
+    }
+
+    function renderManageMenuTable() {
+      const table = document.getElementById('manageMenuTable');
+      table.innerHTML = `
+        <thead>
+          <tr><th>หมวดหมู่</th><th>ชื่อเมนู</th><th style="width:110px;">ราคา (฿)</th><th style="width:70px;">ลบ</th></tr>
+        </thead>
+        <tbody>
+          ${menus.map((m, idx) => `
+            <tr>
+              <td>${m.cat}</td>
+              <td>${m.name}</td>
+              <td>
+                <input type="number" value="${m.price}" style="width:85px; padding:0.25rem; border:1px solid #ccc; border-radius:6px;"
+                  onchange="updateMenuPrice(${idx}, this.value)" />
+              </td>
+              <td>
+                <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.8rem;" onclick="deleteMenu(${idx})">ลบ</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+    }
+
+    function updateMenuPrice(idx, val) {
+      const newPrice = Math.max(0, Number(val) || 0);
+      menus[idx].price = newPrice;
+      if (menus[idx].variants) delete menus[idx].variants;
+      saveMenus();
+      renderMenus();
+    }
+
+    function deleteMenu(idx) {
+      if (!confirm(`ลบเมนู "${menus[idx].name}" ใช่หรือไม่?`)) return;
+      menus.splice(idx, 1);
+      saveMenus();
+      renderManageMenuTable();
+      renderMenus();
+    }
+
+    function addNewMenu() {
+      const cat = document.getElementById('newMenuCat').value;
       const name = document.getElementById('newMenuName').value.trim();
-      const price = Number(document.getElementById('newMenuPrice').value);
-      if (!name || !price) return alert('กรอกชื่อและราคาให้ครบ');
-      menu.push({ id: 'm_' + Date.now(), category, name, price });
-      saveMenu(); document.getElementById('newMenuName').value = ''; document.getElementById('newMenuPrice').value = '';
-      renderMenuGrid(); renderMenuManager();
-    }
-    function updateMenuPrice(id, price) {
-      const item = menu.find(m => m.id === id);
-      if (item) { item.price = Math.max(0, Number(price)); saveMenu(); renderMenuGrid(); }
-    }
-    function deleteMenuItem(id) {
-      menu = menu.filter(m => m.id !== id);
-      saveMenu(); renderMenuGrid(); renderMenuManager();
+      const price = Math.max(0, Number(document.getElementById('newMenuPrice').value) || 0);
+      const hasSweet = document.getElementById('newMenuSweet').value === 'true';
+      if (!name) {
+        alert('กรุณาใส่ชื่อสินค้าครับ');
+        return;
+      }
+      menus.push({
+        id: 'u_' + Date.now(),
+        cat,
+        name,
+        price,
+        hasSweet
+      });
+      saveMenus();
+      document.getElementById('newMenuName').value = '';
+      document.getElementById('newMenuPrice').value = '';
+      renderManageMenuTable();
+      renderMenus();
     }
 
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    datePicker.onchange = () => {
-      document.getElementById('currentDateLabel').textContent = 'วันที่ ' + datePicker.value;
-      renderBills(); renderReport();
-    };
+    // ==============================
+    // Modal Helpers
+    // ==============================
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
 
-    applyFont();
-    document.getElementById('currentDateLabel').textContent = 'วันที่ ' + datePicker.value;
+    // Init
+    applyFontSize();
     renderCategories();
-    renderMenuGrid();
+    renderMenus();
     renderCart();
   </script>
 </body>
