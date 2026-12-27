@@ -170,6 +170,7 @@
       overflow-x: auto;
       padding-bottom: 0.25rem;
       flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
     }
     .category-bar::-webkit-scrollbar { height: 4px; }
     .cat-btn {
@@ -204,6 +205,7 @@
     .menu-grid {
       flex: 1;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
       gap: 0.65rem;
@@ -226,14 +228,14 @@
       transition: border-color 0.15s, transform 0.08s;
       min-height: 92px;
     }
-    .menu-card:active {
-      transform: scale(0.97);
-      border-color: var(--primary);
-    }
     .menu-card.custom-dish {
       border-style: dashed;
       border-color: var(--primary);
       background: #fffbeb;
+    }
+    .menu-card:active {
+      transform: scale(0.97);
+      border-color: var(--primary);
     }
     .menu-name {
       font-weight: 600;
@@ -314,6 +316,7 @@
     .cart-items {
       flex: 1;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 0.6rem 0.8rem;
       display: flex;
       flex-direction: column;
@@ -432,7 +435,7 @@
       border-radius: 16px;
       width: 100%;
       max-width: 540px;
-      max-height: 90vh;
+      max-height: 92vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -440,6 +443,7 @@
     }
     .modal.wide {
       max-width: 940px;
+      height: 88vh;
     }
     .modal-header {
       padding: 0.9rem 1.1rem;
@@ -450,13 +454,28 @@
       font-weight: 700;
       font-size: 1.1rem;
       background: #fafaf9;
+      flex-shrink: 0;
+    }
+    .modal-toolbar {
+      padding: 0.65rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: #fffbeb;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      flex-shrink: 0;
     }
     .modal-body {
+      flex: 1;
       padding: 1rem 1.1rem;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
       gap: 0.85rem;
+    }
+    .modal-body.flush-top {
+      padding-top: 0.5rem;
     }
     .modal-footer {
       padding: 0.8rem 1.1rem;
@@ -465,6 +484,7 @@
       justify-content: flex-end;
       gap: 0.5rem;
       background: #fafaf9;
+      flex-shrink: 0;
     }
 
     .option-grid {
@@ -564,18 +584,40 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
     th, td {
       border: 1px solid var(--border);
-      padding: 0.45rem 0.6rem;
+      padding: 0.5rem 0.6rem;
       text-align: left;
+      vertical-align: middle;
     }
     th {
       background: #f3f4f6;
       font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 2;
     }
     td.num, th.num { text-align: right; }
+
+    .order-btns {
+      display: inline-flex;
+      gap: 0.25rem;
+    }
+    .order-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .order-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
 
     .form-row {
       display: grid;
@@ -598,21 +640,15 @@
       font-size: 0.95rem;
     }
 
-    .order-btns {
-      display: inline-flex;
-      gap: 0.25rem;
-    }
-    .order-btn {
-      padding: 0.2rem 0.5rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
+    .add-menu-collapse {
+      display: none;
       background: #fff;
-      font-weight: 700;
-      cursor: pointer;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 0.75rem;
     }
-    .order-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
+    .add-menu-collapse.open {
+      display: block;
     }
 
     /* Hidden container for clean PDF rendering */
@@ -726,7 +762,7 @@
     </div>
   </div>
 
-  <!-- Modal: ข้าวที่ไม่มีในเมนู (กรอกชื่อและราคาพร้อมกัน) -->
+  <!-- Modal: ข้าวที่ไม่มีในเมนู (กรอกชื่อและราคาช่องเดียว) -->
   <div class="modal-backdrop" id="customDishModal">
     <div class="modal">
       <div class="modal-header">
@@ -735,17 +771,13 @@
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label>ชื่อเมนูและราคา (กรอกในช่องนี้ได้เลย)</label>
-          <input type="text" id="customDishNameInput" placeholder="เช่น ข้าวหมูกรอบคั่วพริกเกลือ" />
-        </div>
-        <div class="form-group">
-          <label>ราคา (บาท)</label>
-          <input type="number" id="customDishPriceInput" min="0" placeholder="79" onkeydown="if(event.key==='Enter') addCustomDishToCart()" />
+          <label>ระบุชื่อเมนูและราคา (เช่น ข้าวหมูกรอบ 75 หรือ ข้าวคลุกกะปิ 80 บาท)</label>
+          <input type="text" class="big-input" style="text-align:left; font-size:1.1rem;" id="customDishSingleInput" placeholder="พิมพ์ชื่อเมนูและราคา..." onkeydown="if(event.key==='Enter') confirmCustomDish()" />
         </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-outline" onclick="closeModal('customDishModal')">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="addCustomDishToCart()">เพิ่มลงตะกร้า</button>
+        <button class="btn btn-primary" onclick="confirmCustomDish()">เพิ่มลงตะกร้า</button>
       </div>
     </div>
   </div>
@@ -863,16 +895,26 @@
     </div>
   </div>
 
-  <!-- Modal: จัดการเมนู/ราคา/ชื่อ/ลำดับ -->
+  <!-- Modal: จัดการเมนู/ราคา/ลำดับ -->
   <div class="modal-backdrop" id="menuManagerModal">
     <div class="modal wide">
       <div class="modal-header">
-        <span>⚙️ เพิ่ม / แก้ไขชื่อ-ราคา / เรียงลำดับเมนู</span>
+        <span>⚙️ แก้ไขชื่อ / ราคา / ลำดับเมนู</span>
         <button class="btn btn-outline" onclick="closeModal('menuManagerModal')">✕</button>
       </div>
-      <div class="modal-body">
-        <div style="background:#fafaf9; border:1.5px solid var(--border); border-radius:12px; padding:0.8rem;">
-          <h4 style="margin:0 0 0.5rem 0;">เพิ่มเมนูใหม่</h4>
+
+      <!-- แถบควบคุมด้านบน (พับฟอร์มเพิ่มเมนูใหม่เพื่อเปิดพื้นที่เลื่อนตารางให้กว้าง) -->
+      <div class="modal-toolbar">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            <label style="font-size:0.88rem; font-weight:600;">หมวด:</label>
+            <select id="manageCatFilter" onchange="renderManageMenuTable()" style="padding:0.4rem 0.6rem; border:1.5px solid var(--border); border-radius:8px; font-size:0.92rem; background:#fff;"></select>
+            <button class="btn btn-primary" style="padding:0.4rem 0.75rem; font-size:0.88rem;" onclick="toggleAddMenuForm()">+ เพิ่มเมนูใหม่</button>
+          </div>
+          <button class="btn btn-outline" style="padding:0.35rem 0.65rem; font-size:0.82rem;" onclick="resetDefaultMenus()">รีเซ็ตเมนูเริ่มต้น</button>
+        </div>
+
+        <div class="add-menu-collapse" id="addMenuCollapse">
           <div class="form-row">
             <div class="form-group">
               <label>หมวดหมู่</label>
@@ -896,14 +938,15 @@
               </select>
             </div>
           </div>
-          <button class="btn btn-success" style="margin-top:0.6rem;" onclick="addNewMenu()">+ เพิ่มเมนู</button>
+          <div style="display:flex; gap:0.5rem; margin-top:0.6rem;">
+            <button class="btn btn-success" onclick="addNewMenu()">บันทึกเมนูใหม่</button>
+            <button class="btn btn-outline" onclick="toggleAddMenuForm()">ซ่อน</button>
+          </div>
         </div>
+      </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.4rem;">
-          <h4 style="margin:0;">รายการเมนูในหมวด (แก้ชื่อ/ราคา และกด ↑ ↓ เรียงลำดับได้)</h4>
-          <select id="manageCatFilter" onchange="renderManageMenuTable()" style="padding:0.4rem 0.65rem; border:1.5px solid var(--border); border-radius:8px; font-weight:600;"></select>
-        </div>
-        <div style="overflow-x:auto;">
+      <div class="modal-body flush-top">
+        <div style="overflow-x:auto; flex:1;">
           <table id="manageMenuTable"></table>
         </div>
       </div>
@@ -915,7 +958,7 @@
 
   <script>
     // ==============================
-    // ข้อมูลเมนูเริ่มต้น เสือใหญ่คาเฟ่
+    // ข้อมูลเมนูเริ่มต้น เสือใหญ่คาเฟ่ (อัปเดตล่าสุด)
     // ==============================
     const DEFAULT_CATEGORIES = [
       'เมนูกาแฟและนม',
@@ -971,9 +1014,9 @@
       { id: 'l4', cat: 'เมนูเลม่อน', name: 'ชาเลม่อนลิ้นจี่', price: 55, hasSweet: true },
 
       // เมนูพิซซ่า
-      { id: 'p_a1', cat: 'เมนูพิซซ่า', name: 'เพิ่มชีสพิซซ่า', price: 30, hasSweet: false, isAddon: true },
-      { id: 'p_a2', cat: 'เมนูพิซซ่า', name: 'เพิ่มสับปะรด', price: 30, hasSweet: false, isAddon: true },
-      { id: 'p_a3', cat: 'เมนูพิซซ่า', name: 'เพิ่มเบคอน', price: 30, hasSweet: false, isAddon: true },
+      { id: 'p_add1', cat: 'เมนูพิซซ่า', name: 'เพิ่มชีสพิซซ่า', price: 30, hasSweet: false, isAddon: true },
+      { id: 'p_add2', cat: 'เมนูพิซซ่า', name: 'เพิ่มสับปะรด', price: 30, hasSweet: false, isAddon: true },
+      { id: 'p_add3', cat: 'เมนูพิซซ่า', name: 'เพิ่มเบคอน', price: 30, hasSweet: false, isAddon: true },
       { id: 'p1', cat: 'เมนูพิซซ่า', name: 'ฮาวายเอี้ยน', price: 229, hasSweet: false },
       { id: 'p2', cat: 'เมนูพิซซ่า', name: 'ซีฟู๊ดค็อกเทล', price: 249, hasSweet: false },
       { id: 'p3', cat: 'เมนูพิซซ่า', name: 'แฮมชีส', price: 199, hasSweet: false },
@@ -1003,14 +1046,14 @@
       { id: 's15', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'พวงกุญแจ', price: 30, hasSweet: false },
 
       // เมนูน้ำกระป๋อง & ขวด
-      { id: 'd1', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำเปล่า', price: 10, hasSweet: false },
-      { id: 'd2', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำแข็ง (แก้ว)', price: 5, hasSweet: false },
-      { id: 'd3', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำแข็ง (ถัง)', price: 15, hasSweet: false },
-      { id: 'd4', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำอัดลม', price: 25, hasSweet: false },
-      { id: 'd5', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์ลีโอ (กระป๋อง)', price: 63, hasSweet: false },
-      { id: 'd6', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์สิงห์ (กระป๋อง)', price: 65, hasSweet: false },
-      { id: 'd7', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์ลีโอ (ขวด)', price: 80, hasSweet: false },
-      { id: 'd8', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์สิงห์ (ขวด)', price: 85, hasSweet: false },
+      { id: 'b1', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำเปล่า', price: 10, hasSweet: false },
+      { id: 'b2', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำแข็ง (แก้ว)', price: 5, hasSweet: false },
+      { id: 'b3', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำแข็ง (ถัง)', price: 15, hasSweet: false },
+      { id: 'b4', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำอัดลม', price: 25, hasSweet: false },
+      { id: 'b5', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์ลีโอ (กระป๋อง)', price: 63, hasSweet: false },
+      { id: 'b6', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์สิงห์ (กระป๋อง)', price: 65, hasSweet: false },
+      { id: 'b7', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์ลีโอ (ขวด)', price: 80, hasSweet: false },
+      { id: 'b8', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์สิงห์ (ขวด)', price: 85, hasSweet: false },
 
       // เมนูอาหารจานเดียว
       { id: 'f1', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพรา', price: 59, hasSweet: false },
@@ -1026,9 +1069,11 @@
     // ==============================
     // State & LocalStorage
     // ==============================
+    const MENU_STORAGE_KEY = 'sy_pos_menus_v2';
+
     function getTodayKey() {
       const d = new Date();
-      return d.toISOString().slice(0, 10); // YYYY-MM-DD
+      return d.toISOString().slice(0, 10);
     }
 
     function formatThaiDate(dateStr) {
@@ -1037,7 +1082,7 @@
     }
 
     let fontSize = Number(localStorage.getItem('sy_pos_font') || 16);
-    let menus = JSON.parse(localStorage.getItem('sy_pos_menus_v2') || 'null') || DEFAULT_MENUS;
+    let menus = JSON.parse(localStorage.getItem(MENU_STORAGE_KEY) || 'null') || JSON.parse(JSON.stringify(DEFAULT_MENUS));
     let activeCat = DEFAULT_CATEGORIES[0];
     let orderType = 'ทานที่ร้าน';
     let cart = [];
@@ -1055,7 +1100,7 @@
     }
 
     function saveMenus() {
-      localStorage.setItem('sy_pos_menus_v2', JSON.stringify(menus));
+      localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(menus));
     }
 
     // ==============================
@@ -1102,14 +1147,17 @@
         card.className = 'menu-card' + (item.isCustomDish ? ' custom-dish' : '');
         card.onclick = () => handleMenuClick(item);
 
-        const priceText = item.isCustomDish ? 'กรอกเอง' : item.price + ' ฿';
+        const priceText = item.isCustomDish
+          ? 'กรอกชื่อ+ราคา'
+          : (item.variants && item.variants.length
+            ? item.variants.join(' / ') + ' ฿'
+            : item.price + ' ฿');
 
         card.innerHTML = `
           <div class="menu-name">${item.name}</div>
           <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:0.25rem;">
             <span class="menu-price">${priceText}</span>
             ${item.hasSweet ? '<span class="menu-badge">เลือกหวานได้</span>' : ''}
-            ${item.isCustomDish ? '<span class="menu-badge">ระบุชื่อ+ราคา</span>' : ''}
           </div>
         `;
         grid.appendChild(card);
@@ -1118,10 +1166,9 @@
 
     function handleMenuClick(item) {
       if (item.isCustomDish) {
-        document.getElementById('customDishNameInput').value = '';
-        document.getElementById('customDishPriceInput').value = '';
+        document.getElementById('customDishSingleInput').value = '';
         openModal('customDishModal');
-        setTimeout(() => document.getElementById('customDishNameInput').focus(), 60);
+        setTimeout(() => document.getElementById('customDishSingleInput').focus(), 80);
         return;
       }
       if (item.hasSweet) {
@@ -1133,17 +1180,27 @@
       }
     }
 
-    function addCustomDishToCart() {
-      const name = document.getElementById('customDishNameInput').value.trim();
-      const price = Math.max(0, Number(document.getElementById('customDishPriceInput').value) || 0);
-      if (!name) {
-        alert('กรุณากรอกชื่อเมนูครับ');
+    function confirmCustomDish() {
+      const raw = document.getElementById('customDishSingleInput').value.trim();
+      if (!raw) {
+        alert('กรุณาพิมพ์ชื่อเมนูและราคาครับ');
         return;
       }
+      // ดึงตัวเลขราคาท้ายข้อความ เช่น "ข้าวหมูกรอบ 75" หรือ "ข้าวหมูกรอบ 75 บาท"
+      const match = raw.match(/^(.*?)\s*(\d+(?:\.\d+)?)\s*(?:บาท|฿)?$/);
+      let name = raw;
+      let price = 0;
+      if (match && match[1].trim()) {
+        name = match[1].trim();
+        price = Number(match[2]);
+      } else {
+        const onlyNum = raw.match(/(\d+(?:\.\d+)?)/);
+        if (onlyNum) price = Number(onlyNum[1]);
+      }
       addToCart({
-        name: name,
-        price: price,
-        note: 'ข้าวที่ไม่มีในเมนู'
+        name,
+        price,
+        note: 'เมนูพิเศษ'
       });
       closeModal('customDishModal');
     }
@@ -1170,10 +1227,8 @@
       s1.innerHTML = '';
       s2.innerHTML = '';
       pizzas.forEach((p) => {
-        const opt1 = new Option(`${p.name} (${p.price}฿)`, p.id);
-        const opt2 = new Option(`${p.name} (${p.price}฿)`, p.id);
-        s1.add(opt1);
-        s2.add(opt2);
+        s1.add(new Option(`${p.name} (${p.price}฿)`, p.id));
+        s2.add(new Option(`${p.name} (${p.price}฿)`, p.id));
       });
       if (pizzas.length > 1) s2.selectedIndex = 1;
       updateHalfPizzaPrice();
@@ -1424,7 +1479,6 @@
       document.getElementById('statNet').textContent = `${net.toLocaleString()} ฿`;
       document.getElementById('statBills').textContent = `${orders.length} บิล`;
 
-      // Sold Items Table
       const map = {};
       orders.forEach(o => {
         o.items.forEach(item => {
@@ -1445,7 +1499,6 @@
       `;
       document.getElementById('soldItemsTableWrap').innerHTML = tableHtml;
 
-      // Bill List
       const listWrap = document.getElementById('billListWrap');
       if (orders.length === 0) {
         listWrap.innerHTML = '<div style="text-align:center; color:var(--muted); padding:1.5rem;">ยังไม่มีบิลขายในวันนี้</div>';
@@ -1587,108 +1640,110 @@
     }
 
     // ==============================
-    // Menu Manager (Add / Edit Name & Price / Reorder / Delete)
+    // Menu Manager (Name, Price, Order, Add, Delete)
     // ==============================
     function openMenuManagerModal() {
-      const catSel = document.getElementById('newMenuCat');
-      catSel.innerHTML = DEFAULT_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      const catFilter = document.getElementById('manageCatFilter');
+      const newCatSel = document.getElementById('newMenuCat');
 
-      const filterSel = document.getElementById('manageCatFilter');
-      filterSel.innerHTML = DEFAULT_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
-      filterSel.value = activeCat;
+      catFilter.innerHTML = DEFAULT_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      catFilter.value = activeCat;
+      newCatSel.innerHTML = DEFAULT_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      newCatSel.value = activeCat;
 
+      document.getElementById('addMenuCollapse').classList.remove('open');
       renderManageMenuTable();
       openModal('menuManagerModal');
     }
 
+    function toggleAddMenuForm() {
+      const box = document.getElementById('addMenuCollapse');
+      box.classList.toggle('open');
+      if (box.classList.contains('open')) {
+        document.getElementById('newMenuCat').value = document.getElementById('manageCatFilter').value;
+      }
+    }
+
     function renderManageMenuTable() {
-      const cat = document.getElementById('manageCatFilter').value || activeCat;
+      const selectedCat = document.getElementById('manageCatFilter').value;
       const catItems = menus
         .map((m, globalIdx) => ({ m, globalIdx }))
-        .filter(entry => entry.m.cat === cat);
+        .filter(({ m }) => m.cat === selectedCat);
 
       const table = document.getElementById('manageMenuTable');
       table.innerHTML = `
         <thead>
           <tr>
-            <th style="width:92px;">ลำดับ</th>
+            <th style="width:90px;">ลำดับ</th>
             <th>ชื่อเมนู (แก้ได้เลย)</th>
             <th style="width:115px;">ราคา (฿)</th>
-            <th style="width:70px;">ลบ</th>
+            <th style="width:72px;">ลบ</th>
           </tr>
         </thead>
         <tbody>
-          ${catItems.map((entry, localIdx) => {
-            const { m, globalIdx } = entry;
-            const isFirst = localIdx === 0;
-            const isLast = localIdx === catItems.length - 1;
-            const prevGlobalIdx = localIdx > 0 ? catItems[localIdx - 1].globalIdx : -1;
-            const nextGlobalIdx = localIdx < catItems.length - 1 ? catItems[localIdx + 1].globalIdx : -1;
-            return `
-              <tr>
-                <td>
-                  <div class="order-btns">
-                    <button class="order-btn" ${isFirst ? 'disabled' : ''} onclick="swapMenuOrder(${globalIdx}, ${prevGlobalIdx})" title="เลื่อนขึ้น">↑</button>
-                    <button class="order-btn" ${isLast ? 'disabled' : ''} onclick="swapMenuOrder(${globalIdx}, ${nextGlobalIdx})" title="เลื่อนลง">↓</button>
-                  </div>
-                </td>
-                <td>
-                  <input type="text" value="${escapeHtml(m.name)}" style="width:100%; padding:0.3rem 0.45rem; border:1px solid #ccc; border-radius:6px;"
-                    onchange="updateMenuName(${globalIdx}, this.value)" />
-                </td>
-                <td>
-                  <input type="number" value="${m.price}" ${m.isCustomDish ? 'disabled' : ''} style="width:90px; padding:0.3rem 0.45rem; border:1px solid #ccc; border-radius:6px;"
-                    onchange="updateMenuPrice(${globalIdx}, this.value)" />
-                </td>
-                <td>
-                  <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.8rem;" onclick="deleteMenu(${globalIdx})">ลบ</button>
-                </td>
-              </tr>
-            `;
-          }).join('')}
+          ${catItems.map(({ m, globalIdx }, idxInCat) => `
+            <tr>
+              <td>
+                <div class="order-btns">
+                  <button class="order-btn" ${idxInCat === 0 ? 'disabled' : ''} onclick="moveMenuInCat('${m.id}', -1)" title="เลื่อนขึ้น">▲</button>
+                  <button class="order-btn" ${idxInCat === catItems.length - 1 ? 'disabled' : ''} onclick="moveMenuInCat('${m.id}', 1)" title="เลื่อนลง">▼</button>
+                </div>
+              </td>
+              <td>
+                <input type="text" value="${escapeAttr(m.name)}" style="width:100%; padding:0.35rem 0.5rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.95rem;"
+                  onchange="updateMenuName(${globalIdx}, this.value)" />
+              </td>
+              <td>
+                <input type="number" value="${m.price}" ${m.isCustomDish ? 'disabled' : ''} style="width:95px; padding:0.35rem 0.5rem; border:1px solid #cbd5e1; border-radius:8px; font-size:0.95rem;"
+                  onchange="updateMenuPrice(${globalIdx}, this.value)" />
+              </td>
+              <td>
+                <button class="btn btn-danger" style="padding:0.3rem 0.55rem; font-size:0.82rem;" onclick="deleteMenu(${globalIdx})">ลบ</button>
+              </td>
+            </tr>
+          `).join('')}
         </tbody>
       `;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/"/g, '&quot;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;');
     }
 
-    function swapMenuOrder(idxA, idxB) {
-      if (idxA < 0 || idxB < 0) return;
-      const temp = menus[idxA];
-      menus[idxA] = menus[idxB];
-      menus[idxB] = temp;
+    function moveMenuInCat(menuId, dir) {
+      const idx = menus.findIndex(m => m.id === menuId);
+      if (idx === -1) return;
+      const cat = menus[idx].cat;
+      let targetIdx = idx + dir;
+      while (targetIdx >= 0 && targetIdx < menus.length && menus[targetIdx].cat !== cat) {
+        targetIdx += dir;
+      }
+      if (targetIdx < 0 || targetIdx >= menus.length || menus[targetIdx].cat !== cat) return;
+      const temp = menus[idx];
+      menus[idx] = menus[targetIdx];
+      menus[targetIdx] = temp;
       saveMenus();
       renderManageMenuTable();
-      renderMenus();
+      if (activeCat === cat) renderMenus();
     }
 
-    function updateMenuName(idx, val) {
-      const trimmed = String(val || '').trim();
-      if (!trimmed) {
-        renderManageMenuTable();
-        return;
-      }
-      menus[idx].name = trimmed;
+    function updateMenuName(globalIdx, val) {
+      const trimmed = val.trim();
+      if (!trimmed) return;
+      menus[globalIdx].name = trimmed;
       saveMenus();
       renderMenus();
     }
 
-    function updateMenuPrice(idx, val) {
-      const newPrice = Math.max(0, Number(val) || 0);
-      menus[idx].price = newPrice;
+    function updateMenuPrice(globalIdx, val) {
+      menus[globalIdx].price = Math.max(0, Number(val) || 0);
       saveMenus();
       renderMenus();
     }
 
-    function deleteMenu(idx) {
-      if (!confirm(`ลบเมนู "${menus[idx].name}" ใช่หรือไม่?`)) return;
-      menus.splice(idx, 1);
+    function deleteMenu(globalIdx) {
+      if (!confirm(`ลบเมนู "${menus[globalIdx].name}" ใช่หรือไม่?`)) return;
+      menus.splice(globalIdx, 1);
       saveMenus();
       renderManageMenuTable();
       renderMenus();
@@ -1714,6 +1769,14 @@
       document.getElementById('newMenuName').value = '';
       document.getElementById('newMenuPrice').value = '';
       document.getElementById('manageCatFilter').value = cat;
+      renderManageMenuTable();
+      renderMenus();
+    }
+
+    function resetDefaultMenus() {
+      if (!confirm('รีเซ็ตชื่อ ราคา และลำดับเมนูทั้งหมดกลับเป็นชุดล่าสุดที่อัปเดตใช่หรือไม่?')) return;
+      menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+      saveMenus();
       renderManageMenuTable();
       renderMenus();
     }
