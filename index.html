@@ -230,6 +230,11 @@
       transform: scale(0.97);
       border-color: var(--primary);
     }
+    .menu-card.custom-dish {
+      border-style: dashed;
+      border-color: var(--primary);
+      background: #fffbeb;
+    }
     .menu-name {
       font-weight: 600;
       font-size: 1rem;
@@ -434,7 +439,7 @@
       box-shadow: 0 20px 40px rgba(0,0,0,0.25);
     }
     .modal.wide {
-      max-width: 900px;
+      max-width: 940px;
     }
     .modal-header {
       padding: 0.9rem 1.1rem;
@@ -593,6 +598,23 @@
       font-size: 0.95rem;
     }
 
+    .order-btns {
+      display: inline-flex;
+      gap: 0.25rem;
+    }
+    .order-btn {
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .order-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
     /* Hidden container for clean PDF rendering */
     #pdfPrintArea {
       position: fixed;
@@ -704,15 +726,26 @@
     </div>
   </div>
 
-  <!-- Modal: เลือกราคาอาหารจานเดียว (59 / 79 บาท) -->
-  <div class="modal-backdrop" id="variantModal">
+  <!-- Modal: ข้าวที่ไม่มีในเมนู (กรอกชื่อและราคาพร้อมกัน) -->
+  <div class="modal-backdrop" id="customDishModal">
     <div class="modal">
       <div class="modal-header">
-        <span id="variantModalTitle">เลือกตัวเลือกเมนู</span>
-        <button class="btn btn-outline" onclick="closeModal('variantModal')">✕</button>
+        <span>🍚 ข้าวที่ไม่มีในเมนู</span>
+        <button class="btn btn-outline" onclick="closeModal('customDishModal')">✕</button>
       </div>
       <div class="modal-body">
-        <div class="option-grid" id="variantOptions"></div>
+        <div class="form-group">
+          <label>ชื่อเมนูและราคา (กรอกในช่องนี้ได้เลย)</label>
+          <input type="text" id="customDishNameInput" placeholder="เช่น ข้าวหมูกรอบคั่วพริกเกลือ" />
+        </div>
+        <div class="form-group">
+          <label>ราคา (บาท)</label>
+          <input type="number" id="customDishPriceInput" min="0" placeholder="79" onkeydown="if(event.key==='Enter') addCustomDishToCart()" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('customDishModal')">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="addCustomDishToCart()">เพิ่มลงตะกร้า</button>
       </div>
     </div>
   </div>
@@ -830,11 +863,11 @@
     </div>
   </div>
 
-  <!-- Modal: จัดการเมนู/ราคา -->
+  <!-- Modal: จัดการเมนู/ราคา/ชื่อ/ลำดับ -->
   <div class="modal-backdrop" id="menuManagerModal">
     <div class="modal wide">
       <div class="modal-header">
-        <span>⚙️ เพิ่ม / ลบ / แก้ไขราคาเมนู</span>
+        <span>⚙️ เพิ่ม / แก้ไขชื่อ-ราคา / เรียงลำดับเมนู</span>
         <button class="btn btn-outline" onclick="closeModal('menuManagerModal')">✕</button>
       </div>
       <div class="modal-body">
@@ -866,7 +899,10 @@
           <button class="btn btn-success" style="margin-top:0.6rem;" onclick="addNewMenu()">+ เพิ่มเมนู</button>
         </div>
 
-        <h4 style="margin:0.4rem 0 0 0;">รายการเมนูทั้งหมด (แก้ราคาได้ทันที)</h4>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:0.4rem;">
+          <h4 style="margin:0;">รายการเมนูในหมวด (แก้ชื่อ/ราคา และกด ↑ ↓ เรียงลำดับได้)</h4>
+          <select id="manageCatFilter" onchange="renderManageMenuTable()" style="padding:0.4rem 0.65rem; border:1.5px solid var(--border); border-radius:8px; font-weight:600;"></select>
+        </div>
         <div style="overflow-x:auto;">
           <table id="manageMenuTable"></table>
         </div>
@@ -888,6 +924,7 @@
       'เมนูเลม่อน',
       'เมนูพิซซ่า',
       'เมนูทานเล่น + พวงกุญแจ',
+      'เมนูน้ำกระป๋อง & ขวด',
       'เมนูอาหารจานเดียว'
     ];
 
@@ -905,7 +942,8 @@
       { id: 'c10', cat: 'เมนูกาแฟและนม', name: 'โกโก้', price: 55, hasSweet: true },
       { id: 'c11', cat: 'เมนูกาแฟและนม', name: 'นมชมพู', price: 50, hasSweet: true },
       { id: 'c12', cat: 'เมนูกาแฟและนม', name: 'นมสดคาราเมล', price: 55, hasSweet: true },
-      { id: 'c13', cat: 'เมนูกาแฟและนม', name: 'เพิ่มครีมชีส', price: 10, hasSweet: false },
+      { id: 'c13', cat: 'เมนูกาแฟและนม', name: 'นมสดสตอเบอร์รี่', price: 55, hasSweet: true },
+      { id: 'c14', cat: 'เมนูกาแฟและนม', name: 'เพิ่มครีมชีส', price: 10, hasSweet: false },
 
       // เมนูชานม
       { id: 't1', cat: 'เมนูชานม', name: 'ชาไทย', price: 55, hasSweet: true },
@@ -919,11 +957,12 @@
       // เมนูมัทฉะ
       { id: 'm1', cat: 'เมนูมัทฉะ', name: 'เพียวมัทฉะ', price: 59, hasSweet: true },
       { id: 'm2', cat: 'เมนูมัทฉะ', name: 'มัทฉะลาเต้', price: 59, hasSweet: true },
-      { id: 'm3', cat: 'เมนูมัทฉะ', name: 'มัทฉะสตอเบอร์รีลาเต้', price: 65, hasSweet: true },
+      { id: 'm3', cat: 'เมนูมัทฉะ', name: 'มัทฉะสตอเบอร์รี่ลาเต้', price: 65, hasSweet: true },
       { id: 'm4', cat: 'เมนูมัทฉะ', name: 'เอสเปรสโซ่มัทฉะลาเต้', price: 65, hasSweet: true },
       { id: 'm5', cat: 'เมนูมัทฉะ', name: 'มัทฉะโกโก้', price: 59, hasSweet: true },
       { id: 'm6', cat: 'เมนูมัทฉะ', name: 'มัทฉะน้ำผึ้งมะนาว', price: 59, hasSweet: true },
       { id: 'm7', cat: 'เมนูมัทฉะ', name: 'มัทฉะส้ม', price: 59, hasSweet: true },
+      { id: 'm8', cat: 'เมนูมัทฉะ', name: 'มัทฉะมะพร้าว', price: 59, hasSweet: true },
 
       // เมนูเลม่อน
       { id: 'l1', cat: 'เมนูเลม่อน', name: 'ชาเลม่อนออริจินอล', price: 55, hasSweet: true },
@@ -932,10 +971,12 @@
       { id: 'l4', cat: 'เมนูเลม่อน', name: 'ชาเลม่อนลิ้นจี่', price: 55, hasSweet: true },
 
       // เมนูพิซซ่า
-      { id: 'p0', cat: 'เมนูพิซซ่า', name: 'เพิ่มชีส', price: 10, hasSweet: false, isAddon: true },
+      { id: 'p_a1', cat: 'เมนูพิซซ่า', name: 'เพิ่มชีสพิซซ่า', price: 30, hasSweet: false, isAddon: true },
+      { id: 'p_a2', cat: 'เมนูพิซซ่า', name: 'เพิ่มสับปะรด', price: 30, hasSweet: false, isAddon: true },
+      { id: 'p_a3', cat: 'เมนูพิซซ่า', name: 'เพิ่มเบคอน', price: 30, hasSweet: false, isAddon: true },
       { id: 'p1', cat: 'เมนูพิซซ่า', name: 'ฮาวายเอี้ยน', price: 229, hasSweet: false },
       { id: 'p2', cat: 'เมนูพิซซ่า', name: 'ซีฟู๊ดค็อกเทล', price: 249, hasSweet: false },
-      { id: 'p3', cat: 'เมนูพิซซ่า', name: 'แฮมชีล', price: 199, hasSweet: false },
+      { id: 'p3', cat: 'เมนูพิซซ่า', name: 'แฮมชีส', price: 199, hasSweet: false },
       { id: 'p4', cat: 'เมนูพิซซ่า', name: 'ไส้กรอกเบคอน', price: 199, hasSweet: false },
       { id: 'p5', cat: 'เมนูพิซซ่า', name: 'ปูอัดไส้กรอก', price: 199, hasSweet: false },
       { id: 'p6', cat: 'เมนูพิซซ่า', name: 'ทูน่า', price: 199, hasSweet: false },
@@ -950,23 +991,36 @@
       { id: 's3', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'นักเก็ตไก่', price: 69, hasSweet: false },
       { id: 's4', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'ชีสบอล', price: 69, hasSweet: false },
       { id: 's5', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'ชุดรวมมิตร', price: 99, hasSweet: false },
-      { id: 's6', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'น้ำเปล่า', price: 10, hasSweet: false },
-      { id: 's7', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'น้ำอัดลม', price: 25, hasSweet: false },
-      { id: 's8', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เบียร์ลีโอกระป๋อง', price: 63, hasSweet: false },
-      { id: 's9', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เบียร์สิงห์กระป๋อง', price: 65, hasSweet: false },
-      { id: 's10', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กโบราณ', price: 35, hasSweet: false },
-      { id: 's11', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'มินิเค้ก', price: 35, hasSweet: false },
-      { id: 's12', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กไข่ 1 กล่อง', price: 25, hasSweet: false },
-      { id: 's13', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กไข่ 2 กล่อง', price: 45, hasSweet: false },
-      { id: 's14', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'คุกกี้', price: 29, hasSweet: false },
+      { id: 's6', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กโบราณ', price: 35, hasSweet: false },
+      { id: 's7', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'มินิเค้ก', price: 35, hasSweet: false },
+      { id: 's8', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'ชิฟฟ่อนเค้ก', price: 19, hasSweet: false },
+      { id: 's9', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กไข่ (1 กล่อง)', price: 25, hasSweet: false },
+      { id: 's10', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'เค้กไข่ (2 กล่อง)', price: 45, hasSweet: false },
+      { id: 's11', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'คุกกี้ (เล็ก)', price: 29, hasSweet: false },
+      { id: 's12', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'คุกกี้ (ใหญ่)', price: 40, hasSweet: false },
+      { id: 's13', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'โอรีโอ (1 ชิ้น)', price: 8, hasSweet: false },
+      { id: 's14', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'โอรีโอ้ (2 ชิ้น)', price: 15, hasSweet: false },
       { id: 's15', cat: 'เมนูทานเล่น + พวงกุญแจ', name: 'พวงกุญแจ', price: 30, hasSweet: false },
 
+      // เมนูน้ำกระป๋อง & ขวด
+      { id: 'd1', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำเปล่า', price: 10, hasSweet: false },
+      { id: 'd2', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำแข็ง (แก้ว)', price: 5, hasSweet: false },
+      { id: 'd3', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำแข็งถัง', price: 15, hasSweet: false },
+      { id: 'd4', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'น้ำอัดลม', price: 25, hasSweet: false },
+      { id: 'd5', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์ลีโอ (กระป๋อง)', price: 63, hasSweet: false },
+      { id: 'd6', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์สิงห์ (กระป๋อง)', price: 65, hasSweet: false },
+      { id: 'd7', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์ลีโอ (ขวด)', price: 80, hasSweet: false },
+      { id: 'd8', cat: 'เมนูน้ำกระป๋อง & ขวด', name: 'เบียร์สิงห์ (ขวด)', price: 85, hasSweet: false },
+
       // เมนูอาหารจานเดียว
-      { id: 'f1', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกระเพรา', price: 59, variants: [59, 79], hasSweet: false },
-      { id: 'f2', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวผัด', price: 59, variants: [59, 79], hasSweet: false },
-      { id: 'f3', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่ข้น', price: 59, hasSweet: false },
-      { id: 'f4', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่เจียว', price: 59, hasSweet: false },
-      { id: 'f5', cat: 'เมนูอาหารจานเดียว', name: 'เพิ่มไข่ดาว', price: 10, hasSweet: false }
+      { id: 'f1', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพรา', price: 59, hasSweet: false },
+      { id: 'f2', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพราไข่ดาว', price: 69, hasSweet: false },
+      { id: 'f3', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพราทะเล', price: 79, hasSweet: false },
+      { id: 'f4', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวผัด', price: 69, hasSweet: false },
+      { id: 'f5', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่ข้น', price: 59, hasSweet: false },
+      { id: 'f6', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่เจียว', price: 59, hasSweet: false },
+      { id: 'f7', cat: 'เมนูอาหารจานเดียว', name: 'เพิ่มไข่ดาว', price: 10, hasSweet: false },
+      { id: 'f_custom', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวที่ไม่มีในเมนู', price: 0, hasSweet: false, isCustomDish: true }
     ];
 
     // ==============================
@@ -983,7 +1037,7 @@
     }
 
     let fontSize = Number(localStorage.getItem('sy_pos_font') || 16);
-    let menus = JSON.parse(localStorage.getItem('sy_pos_menus') || 'null') || DEFAULT_MENUS;
+    let menus = JSON.parse(localStorage.getItem('sy_pos_menus_v2') || 'null') || DEFAULT_MENUS;
     let activeCat = DEFAULT_CATEGORIES[0];
     let orderType = 'ทานที่ร้าน';
     let cart = [];
@@ -1001,7 +1055,7 @@
     }
 
     function saveMenus() {
-      localStorage.setItem('sy_pos_menus', JSON.stringify(menus));
+      localStorage.setItem('sy_pos_menus_v2', JSON.stringify(menus));
     }
 
     // ==============================
@@ -1045,18 +1099,17 @@
       const filtered = menus.filter(m => m.cat === activeCat);
       filtered.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'menu-card';
+        card.className = 'menu-card' + (item.isCustomDish ? ' custom-dish' : '');
         card.onclick = () => handleMenuClick(item);
 
-        const priceText = item.variants && item.variants.length
-          ? item.variants.join(' / ') + ' ฿'
-          : item.price + ' ฿';
+        const priceText = item.isCustomDish ? 'กรอกเอง' : item.price + ' ฿';
 
         card.innerHTML = `
           <div class="menu-name">${item.name}</div>
           <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:0.25rem;">
             <span class="menu-price">${priceText}</span>
             ${item.hasSweet ? '<span class="menu-badge">เลือกหวานได้</span>' : ''}
+            ${item.isCustomDish ? '<span class="menu-badge">ระบุชื่อ+ราคา</span>' : ''}
           </div>
         `;
         grid.appendChild(card);
@@ -1064,33 +1117,35 @@
     }
 
     function handleMenuClick(item) {
-      if (item.variants && item.variants.length > 0) {
-        pendingMenu = item;
-        document.getElementById('variantModalTitle').textContent = `เลือกตัวเลือก: ${item.name}`;
-        const wrap = document.getElementById('variantOptions');
-        wrap.innerHTML = '';
-        item.variants.forEach(v => {
-          const btn = document.createElement('button');
-          btn.className = 'opt-btn';
-          btn.textContent = `${item.name} (${v} บาท)`;
-          btn.onclick = () => {
-            addToCart({
-              name: item.name,
-              price: Number(v),
-              note: `ราคา ${v}฿`
-            });
-            closeModal('variantModal');
-          };
-          wrap.appendChild(btn);
-        });
-        openModal('variantModal');
-      } else if (item.hasSweet) {
+      if (item.isCustomDish) {
+        document.getElementById('customDishNameInput').value = '';
+        document.getElementById('customDishPriceInput').value = '';
+        openModal('customDishModal');
+        setTimeout(() => document.getElementById('customDishNameInput').focus(), 60);
+        return;
+      }
+      if (item.hasSweet) {
         pendingMenu = item;
         document.getElementById('sweetModalTitle').textContent = `ความหวาน: ${item.name}`;
         openModal('sweetModal');
       } else {
         addToCart({ name: item.name, price: Number(item.price), note: '' });
       }
+    }
+
+    function addCustomDishToCart() {
+      const name = document.getElementById('customDishNameInput').value.trim();
+      const price = Math.max(0, Number(document.getElementById('customDishPriceInput').value) || 0);
+      if (!name) {
+        alert('กรุณากรอกชื่อเมนูครับ');
+        return;
+      }
+      addToCart({
+        name: name,
+        price: price,
+        note: 'ข้าวที่ไม่มีในเมนู'
+      });
+      closeModal('customDishModal');
     }
 
     function selectSweet(sweetText) {
@@ -1114,7 +1169,7 @@
       const s2 = document.getElementById('pizzaHalf2');
       s1.innerHTML = '';
       s2.innerHTML = '';
-      pizzas.forEach((p, idx) => {
+      pizzas.forEach((p) => {
         const opt1 = new Option(`${p.name} (${p.price}฿)`, p.id);
         const opt2 = new Option(`${p.name} (${p.price}฿)`, p.id);
         s1.add(opt1);
@@ -1532,43 +1587,101 @@
     }
 
     // ==============================
-    // Menu Manager (Add / Delete / Edit Price)
+    // Menu Manager (Add / Edit Name & Price / Reorder / Delete)
     // ==============================
     function openMenuManagerModal() {
       const catSel = document.getElementById('newMenuCat');
       catSel.innerHTML = DEFAULT_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      const filterSel = document.getElementById('manageCatFilter');
+      filterSel.innerHTML = DEFAULT_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+      filterSel.value = activeCat;
+
       renderManageMenuTable();
       openModal('menuManagerModal');
     }
 
     function renderManageMenuTable() {
+      const cat = document.getElementById('manageCatFilter').value || activeCat;
+      const catItems = menus
+        .map((m, globalIdx) => ({ m, globalIdx }))
+        .filter(entry => entry.m.cat === cat);
+
       const table = document.getElementById('manageMenuTable');
       table.innerHTML = `
         <thead>
-          <tr><th>หมวดหมู่</th><th>ชื่อเมนู</th><th style="width:110px;">ราคา (฿)</th><th style="width:70px;">ลบ</th></tr>
+          <tr>
+            <th style="width:92px;">ลำดับ</th>
+            <th>ชื่อเมนู (แก้ได้เลย)</th>
+            <th style="width:115px;">ราคา (฿)</th>
+            <th style="width:70px;">ลบ</th>
+          </tr>
         </thead>
         <tbody>
-          ${menus.map((m, idx) => `
-            <tr>
-              <td>${m.cat}</td>
-              <td>${m.name}</td>
-              <td>
-                <input type="number" value="${m.price}" style="width:85px; padding:0.25rem; border:1px solid #ccc; border-radius:6px;"
-                  onchange="updateMenuPrice(${idx}, this.value)" />
-              </td>
-              <td>
-                <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.8rem;" onclick="deleteMenu(${idx})">ลบ</button>
-              </td>
-            </tr>
-          `).join('')}
+          ${catItems.map((entry, localIdx) => {
+            const { m, globalIdx } = entry;
+            const isFirst = localIdx === 0;
+            const isLast = localIdx === catItems.length - 1;
+            const prevGlobalIdx = localIdx > 0 ? catItems[localIdx - 1].globalIdx : -1;
+            const nextGlobalIdx = localIdx < catItems.length - 1 ? catItems[localIdx + 1].globalIdx : -1;
+            return `
+              <tr>
+                <td>
+                  <div class="order-btns">
+                    <button class="order-btn" ${isFirst ? 'disabled' : ''} onclick="swapMenuOrder(${globalIdx}, ${prevGlobalIdx})" title="เลื่อนขึ้น">↑</button>
+                    <button class="order-btn" ${isLast ? 'disabled' : ''} onclick="swapMenuOrder(${globalIdx}, ${nextGlobalIdx})" title="เลื่อนลง">↓</button>
+                  </div>
+                </td>
+                <td>
+                  <input type="text" value="${escapeHtml(m.name)}" style="width:100%; padding:0.3rem 0.45rem; border:1px solid #ccc; border-radius:6px;"
+                    onchange="updateMenuName(${globalIdx}, this.value)" />
+                </td>
+                <td>
+                  <input type="number" value="${m.price}" ${m.isCustomDish ? 'disabled' : ''} style="width:90px; padding:0.3rem 0.45rem; border:1px solid #ccc; border-radius:6px;"
+                    onchange="updateMenuPrice(${globalIdx}, this.value)" />
+                </td>
+                <td>
+                  <button class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.8rem;" onclick="deleteMenu(${globalIdx})">ลบ</button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
         </tbody>
       `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function swapMenuOrder(idxA, idxB) {
+      if (idxA < 0 || idxB < 0) return;
+      const temp = menus[idxA];
+      menus[idxA] = menus[idxB];
+      menus[idxB] = temp;
+      saveMenus();
+      renderManageMenuTable();
+      renderMenus();
+    }
+
+    function updateMenuName(idx, val) {
+      const trimmed = String(val || '').trim();
+      if (!trimmed) {
+        renderManageMenuTable();
+        return;
+      }
+      menus[idx].name = trimmed;
+      saveMenus();
+      renderMenus();
     }
 
     function updateMenuPrice(idx, val) {
       const newPrice = Math.max(0, Number(val) || 0);
       menus[idx].price = newPrice;
-      if (menus[idx].variants) delete menus[idx].variants;
       saveMenus();
       renderMenus();
     }
@@ -1600,6 +1713,7 @@
       saveMenus();
       document.getElementById('newMenuName').value = '';
       document.getElementById('newMenuPrice').value = '';
+      document.getElementById('manageCatFilter').value = cat;
       renderManageMenuTable();
       renderMenus();
     }
