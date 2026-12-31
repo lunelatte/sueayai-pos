@@ -30,6 +30,7 @@
       --warning: #ea580c;
       --warning-bg: #ffedd5;
       --page-scale: 1;
+      --header-scale: 1;
     }
 
     * {
@@ -45,7 +46,7 @@
       overflow-x: hidden;
     }
 
-    /* ===== FIXED HEADER (Does NOT scale with A-/A+) ===== */
+    /* ===== HEADER (Now scales with A-/A+ via --header-scale) ===== */
     .app-header {
       position: sticky;
       top: 0;
@@ -58,7 +59,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 14px !important;
+      font-size: calc(14px * var(--header-scale));
       box-shadow: 0 2px 10px rgba(59, 35, 20, 0.06);
     }
 
@@ -67,14 +68,16 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      font-size: 18px;
+      font-size: calc(18px * var(--header-scale));
       color: var(--text);
       white-space: nowrap;
     }
 
     .brand img {
-      width: 36px;
-      height: 36px;
+      width: calc(36px * var(--header-scale));
+      height: calc(36px * var(--header-scale));
+      min-width: 28px;
+      min-height: 28px;
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid var(--border);
@@ -89,7 +92,7 @@
 
     .nav-btn {
       font-family: inherit;
-      font-size: 14px;
+      font-size: calc(14px * var(--header-scale));
       font-weight: 600;
       padding: 8px 13px;
       border-radius: 12px;
@@ -117,7 +120,7 @@
 
     .font-btn {
       font-family: inherit;
-      font-size: 14px;
+      font-size: calc(14px * var(--header-scale));
       font-weight: 700;
       padding: 7px 12px;
       border-radius: 10px;
@@ -232,7 +235,7 @@
 
     .menu-img-wrap {
       width: 100%;
-      height: 136px;
+      height: 140px;
       border-radius: 14px;
       overflow: hidden;
       background: var(--surface-soft);
@@ -243,27 +246,10 @@
     }
 
     .menu-img-wrap img {
-      max-width: 82%;
-      max-height: 82%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      display: block;
-      border-radius: 10px;
-    }
-
-    /* Keep Americano image at its original framing */
-    .menu-img-wrap img.is-americano {
-      max-width: 100%;
-      max-height: 100%;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      border-radius: 12px;
-    }
-
-    .menu-img-wrap.is-americano-wrap {
-      padding: 0;
+      object-fit: contain;
+      display: block;
     }
 
     .menu-name {
@@ -701,7 +687,7 @@
   </style>
 </head>
 <body>
-  <!-- HEADER (Fixed size, does not scale with A-/A+) -->
+  <!-- HEADER (Scales with A-/A+ via --header-scale) -->
   <header class="app-header">
     <div class="brand">
       <img src="icon.jpeg" alt="เสือใหญ่คาเฟ่" onerror="this.style.display='none'" />
@@ -1018,7 +1004,6 @@
   <script>
     // ===== CONSTANTS & IMAGE MAPPING =====
     const CATEGORIES = [
-      'ทั้งหมด',
       'เมนูกาแฟและนม',
       'เมนูชานม',
       'เมนูมัทฉะ',
@@ -1155,7 +1140,7 @@
 
     // ===== STATE & STORAGE =====
     let activeTab = 'pos';
-    let activeCat = 'ทั้งหมด';
+    let activeCat = 'เมนูกาแฟและนม';
     let orderType = 'ทานที่ร้าน';
     let cart = [];
     let editingBillId = null;
@@ -1193,10 +1178,11 @@
       localStorage.setItem('tiger_cafe_inventory', JSON.stringify(inventory));
     }
 
-    // ===== FONT SCALING (INDEPENDENT PER PAGE) =====
+    // ===== FONT SCALING (SCALES BOTH PAGE & HEADER) =====
     function applyFontScale() {
       const scale = fontScales[activeTab] || 1;
       document.documentElement.style.setProperty('--page-scale', scale.toFixed(2));
+      document.documentElement.style.setProperty('--header-scale', scale.toFixed(2));
     }
 
     function adjustFontSize(delta) {
@@ -1239,16 +1225,13 @@
 
     function renderMenuGrid() {
       const grid = document.getElementById('menuGrid');
-      const items = activeCat === 'ทั้งหมด'
-        ? menuItems
-        : menuItems.filter(m => m.cat === activeCat);
+      const items = menuItems.filter(m => m.cat === activeCat);
 
       grid.innerHTML = items.map(item => {
         const imgFile = item.img || IMAGE_MAP[item.name] || '';
-        const isAmericano = imgFile === 'Americano.png';
         const imgBlock = imgFile
-          ? `<div class="menu-img-wrap ${isAmericano ? 'is-americano-wrap' : ''}">
-               <img src="${imgFile}" alt="${item.name}" class="${isAmericano ? 'is-americano' : ''}" loading="lazy" onerror="this.parentElement.remove()" />
+          ? `<div class="menu-img-wrap">
+               <img src="${imgFile}" alt="${item.name}" loading="lazy" onerror="this.parentElement.remove()" />
              </div>`
           : '';
 
@@ -1492,7 +1475,7 @@
 
     // ===== CHECKOUT & BILLS =====
     function openCheckout() {
-      if (cart.length === 0) return alert('กรุณาเลือกรายการสินค้าก่อนครับ');
+      if (cart.length === 0) return alert('กรุณาเลือกรายการสินค้าก่อนค่ะ');
       document.getElementById('discountInput').value = 0;
       document.getElementById('paidInput').value = '';
       updateChangeCalc();
@@ -1578,7 +1561,6 @@
       document.getElementById('orderNote').value = '';
       renderCart();
       closeModal('checkoutModal');
-      alert('บันทึกบิลเรียบร้อยแล้วครับ!');
     }
 
     // ===== HISTORY =====
@@ -1805,7 +1787,7 @@
     // ===== MENU MANAGEMENT =====
     function renderMenuManage() {
       const sel = document.getElementById('newMenuCat');
-      sel.innerHTML = CATEGORIES.filter(c => c !== 'ทั้งหมด').map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.innerHTML = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
 
       document.getElementById('menuManageBody').innerHTML = menuItems.map((m, idx) => `
         <tr>
