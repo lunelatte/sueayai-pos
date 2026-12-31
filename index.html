@@ -1152,10 +1152,9 @@
       { id: 'm60', cat: 'เมนูเครื่องดื่มกระป๋อง/ขวด', name: 'เบียร์สิงห์ (กระป๋อง)', price: 65 },
       { id: 'm61', cat: 'เมนูเครื่องดื่มกระป๋อง/ขวด', name: 'เบียร์ลีโอ (ขวด)', price: 80 },
       { id: 'm62', cat: 'เมนูเครื่องดื่มกระป๋อง/ขวด', name: 'เบียร์สิงห์ (ขวด)', price: 85 },
-      // เมนูอาหารจานเดียว (เอาการ์ด "เพิ่มไข่ดาว" ออกแล้ว เพราะย้ายไปเป็นออปชั่นในแต่ละจาน)
-      { id: 'm63', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพรา', price: 59 },
-      { id: 'm64', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพราไข่ดาว', price: 69 },
-      { id: 'm65', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพราทะเล', price: 79 },
+      // เมนูอาหารจานเดียว
+      { id: 'm63', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวผัดกะเพรา', price: 59 },
+      { id: 'm65', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวผัดกะเพราทะเล', price: 79 },
       { id: 'm66', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวผัด', price: 59 },
       { id: 'm67', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่ข้น', price: 59 },
       { id: 'm68', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่เจียว', price: 59 },
@@ -1184,8 +1183,14 @@
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const monthKey = (dateStr) => `tiger_cafe_pos_${dateStr.slice(0, 7)}`;
 
+    const HIDDEN_MENU_NAMES = ['เพิ่มไข่ดาว', 'ผัดกะเพราไข่ดาว'];
     let menuItems = (JSON.parse(localStorage.getItem('tiger_cafe_menu') || 'null') || DEFAULT_MENU)
-      .filter(m => m.name !== 'เพิ่มไข่ดาว');
+      .filter(m => !HIDDEN_MENU_NAMES.includes(m.name))
+      .map(m => {
+        if (m.name === 'ผัดกะเพรา') return { ...m, name: 'ข้าวผัดกะเพรา' };
+        if (m.name === 'ผัดกะเพราทะเล') return { ...m, name: 'ข้าวผัดกะเพราทะเล' };
+        return m;
+      });
     let inventory = JSON.parse(localStorage.getItem('tiger_cafe_inventory') || '[]');
     let fontScales = JSON.parse(localStorage.getItem('tiger_cafe_font_scales') || '{}');
 
@@ -1253,7 +1258,7 @@
 
     function renderMenuGrid() {
       const grid = document.getElementById('menuGrid');
-      const items = menuItems.filter(m => m.cat === activeCat && m.name !== 'เพิ่มไข่ดาว');
+      const items = menuItems.filter(m => m.cat === activeCat && !HIDDEN_MENU_NAMES.includes(m.name));
 
       grid.innerHTML = items.map(item => {
         const imgFile = item.img || IMAGE_MAP[item.name] || '';
