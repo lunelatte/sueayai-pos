@@ -46,7 +46,7 @@
       overflow-x: hidden;
     }
 
-    /* ===== HEADER (Now scales with A-/A+ via --header-scale) ===== */
+    /* ===== HEADER (Scales with A-/A+ via --header-scale) ===== */
     .app-header {
       position: sticky;
       top: 0;
@@ -935,7 +935,7 @@
         </div>
         <div style="display:grid; grid-template-columns:1fr 110px; gap:8px; margin-top:8px;">
           <input type="text" id="pizzaCustomExtraName" placeholder="เพิ่มอย่างอื่น (กรอกชื่อ)" />
-          <input type="number" id="pizzaCustomExtraPrice" placeholder="ราคา (฿)" value="30" min="0" />
+          <input type="number" id="pizzaCustomExtraPrice" placeholder="ราคา (฿)" value="30" min="0" oninput="updatePizzaPreviewPrice()" />
         </div>
       </div>
       <div class="change-box">
@@ -945,6 +945,31 @@
       <div class="modal-actions">
         <button class="btn-secondary" style="flex:1;" onclick="closeModal('pizzaModal')">ยกเลิก</button>
         <button class="btn-primary" style="flex:2;" onclick="confirmPizzaOption()">เพิ่มลงรายการ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RICE / SINGLE DISH OPTIONS MODAL -->
+  <div class="modal-backdrop" id="dishModal">
+    <div class="modal-box">
+      <h3 class="modal-title" id="dishModalTitle">เลือกเพิ่มเติมสำหรับจานนี้</h3>
+      <div class="option-group">
+        <span class="option-label">เพิ่มเติมสำหรับจานนี้</span>
+        <div class="option-grid">
+          <button class="opt-pill" id="dishAddEgg" onclick="toggleDishEgg()">เพิ่มไข่ดาว (+10 ฿)</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 110px; gap:8px; margin-top:8px;">
+          <input type="text" id="dishCustomExtraName" placeholder="เพิ่มอย่างอื่น (กรอกชื่อ)" oninput="updateDishPreviewPrice()" />
+          <input type="number" id="dishCustomExtraPrice" placeholder="ราคา (฿)" value="10" min="0" oninput="updateDishPreviewPrice()" />
+        </div>
+      </div>
+      <div class="change-box">
+        <div>ราคาจานนี้</div>
+        <div id="dishPreviewPrice" style="font-size:1.4em; font-weight:700; color:var(--primary);">0 ฿</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" style="flex:1;" onclick="closeModal('dishModal')">ยกเลิก</button>
+        <button class="btn-primary" style="flex:2;" onclick="confirmDishOption()">เพิ่มลงรายการ</button>
       </div>
     </div>
   </div>
@@ -1044,7 +1069,7 @@
       'ชาไทยสตอเบอร์รี่': 'Strawberry_Thai_Tea.png',
       'ชาเขียวสตอเบอร์รี่': 'Strawberry_Green_Tea.png',
       'ชาไทยมะนาว': 'Lemon_Thai_Tea.png',
-      'เพียวมัทฉะ': 'Pure_Matcha.png',
+      'เพียวมัทฉะ': '_Pure_Matcha.png',
       'มัทฉะลาเต้': 'Matcha_Latte.png',
       'มัทฉะสตอเบอร์รีลาเต้': 'Strawberry_Latte_Matcha.png',
       'เอสเปรสโซ่มัทฉะลาเต้': 'Espresso%20Matcha%20Latte.png',
@@ -1127,14 +1152,13 @@
       { id: 'm60', cat: 'เมนูเครื่องดื่มกระป๋อง/ขวด', name: 'เบียร์สิงห์ (กระป๋อง)', price: 65 },
       { id: 'm61', cat: 'เมนูเครื่องดื่มกระป๋อง/ขวด', name: 'เบียร์ลีโอ (ขวด)', price: 80 },
       { id: 'm62', cat: 'เมนูเครื่องดื่มกระป๋อง/ขวด', name: 'เบียร์สิงห์ (ขวด)', price: 85 },
-      // เมนูอาหารจานเดียว
+      // เมนูอาหารจานเดียว (เอาการ์ด "เพิ่มไข่ดาว" ออกแล้ว เพราะย้ายไปเป็นออปชั่นในแต่ละจาน)
       { id: 'm63', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพรา', price: 59 },
       { id: 'm64', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพราไข่ดาว', price: 69 },
       { id: 'm65', cat: 'เมนูอาหารจานเดียว', name: 'ผัดกะเพราทะเล', price: 79 },
       { id: 'm66', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวผัด', price: 59 },
       { id: 'm67', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่ข้น', price: 59 },
       { id: 'm68', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวไข่เจียว', price: 59 },
-      { id: 'm69', cat: 'เมนูอาหารจานเดียว', name: 'เพิ่มไข่ดาว', price: 10 },
       { id: 'm70', cat: 'เมนูอาหารจานเดียว', name: 'ข้าวที่ไม่มีในเมนู', price: 0, isCustom: true }
     ];
 
@@ -1154,10 +1178,14 @@
     let pizzaMode = 'full';
     let pizzaCheese = false;
 
+    let selectedDish = null;
+    let dishAddEgg = false;
+
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const monthKey = (dateStr) => `tiger_cafe_pos_${dateStr.slice(0, 7)}`;
 
-    let menuItems = JSON.parse(localStorage.getItem('tiger_cafe_menu') || 'null') || DEFAULT_MENU;
+    let menuItems = (JSON.parse(localStorage.getItem('tiger_cafe_menu') || 'null') || DEFAULT_MENU)
+      .filter(m => m.name !== 'เพิ่มไข่ดาว');
     let inventory = JSON.parse(localStorage.getItem('tiger_cafe_inventory') || '[]');
     let fontScales = JSON.parse(localStorage.getItem('tiger_cafe_font_scales') || '{}');
 
@@ -1225,7 +1253,7 @@
 
     function renderMenuGrid() {
       const grid = document.getElementById('menuGrid');
-      const items = menuItems.filter(m => m.cat === activeCat);
+      const items = menuItems.filter(m => m.cat === activeCat && m.name !== 'เพิ่มไข่ดาว');
 
       grid.innerHTML = items.map(item => {
         const imgFile = item.img || IMAGE_MAP[item.name] || '';
@@ -1263,6 +1291,11 @@
 
       if (item.cat === 'เมนูพิซซ่า') {
         openPizzaModal(item);
+        return;
+      }
+
+      if (item.cat === 'เมนูอาหารจานเดียว') {
+        openDishModal(item);
         return;
       }
 
@@ -1402,6 +1435,53 @@
       closeModal('pizzaModal');
     }
 
+    // ===== DISH MODAL (อาหารจานเดียว) =====
+    function openDishModal(item) {
+      selectedDish = item;
+      dishAddEgg = false;
+      document.getElementById('dishModalTitle').textContent = `${item.name} (${item.price} ฿)`;
+      document.getElementById('dishAddEgg').classList.remove('selected');
+      document.getElementById('dishCustomExtraName').value = '';
+      document.getElementById('dishCustomExtraPrice').value = '10';
+      updateDishPreviewPrice();
+      openModal('dishModal');
+    }
+
+    function toggleDishEgg() {
+      dishAddEgg = !dishAddEgg;
+      document.getElementById('dishAddEgg').classList.toggle('selected', dishAddEgg);
+      updateDishPreviewPrice();
+    }
+
+    function calcDishPrice() {
+      let total = selectedDish.price;
+      if (dishAddEgg) total += 10;
+      const customName = document.getElementById('dishCustomExtraName').value.trim();
+      const customPrice = Number(document.getElementById('dishCustomExtraPrice').value) || 0;
+      if (customName) total += customPrice;
+      return total;
+    }
+
+    function updateDishPreviewPrice() {
+      document.getElementById('dishPreviewPrice').textContent = `${calcDishPrice()} ฿`;
+    }
+
+    function confirmDishOption() {
+      const extras = [];
+      if (dishAddEgg) extras.push('เพิ่มไข่ดาว (+10 ฿)');
+      const customName = document.getElementById('dishCustomExtraName').value.trim();
+      const customPrice = Number(document.getElementById('dishCustomExtraPrice').value) || 0;
+      if (customName) extras.push(`${customName} (+${customPrice} ฿)`);
+
+      addToCart({
+        name: selectedDish.name,
+        price: calcDishPrice(),
+        qty: 1,
+        detail: extras.join(' • ')
+      });
+      closeModal('dishModal');
+    }
+
     // ===== CUSTOM DISH MODAL =====
     function confirmCustomDish() {
       const name = document.getElementById('customDishName').value.trim();
@@ -1475,7 +1555,7 @@
 
     // ===== CHECKOUT & BILLS =====
     function openCheckout() {
-      if (cart.length === 0) return alert('กรุณาเลือกรายการสินค้าก่อนค่ะ');
+      if (cart.length === 0) return alert('กรุณาเลือกรายการสินค้าก่อนครับ');
       document.getElementById('discountInput').value = 0;
       document.getElementById('paidInput').value = '';
       updateChangeCalc();
